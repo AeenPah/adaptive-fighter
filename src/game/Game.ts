@@ -80,9 +80,15 @@ export class Game {
         (inputMap["s"] || inputMap["arrowdown"] ? 1 : 0) -
         (inputMap["w"] || inputMap["arrowup"] ? 1 : 0);
 
+      if (inputMap[" "]) {
+        player.attack(npc, deltaTime);
+      }
+
       player.move(x, z, deltaTime, bound, camera);
       player.faceTarget(npc.position);
-      npc.faceTarget(player.position);
+      // npc.faceTarget(player.position);
+
+      npc.moveTowardsPlayer(player, deltaTime / 4);
 
       this.scene.render();
     });

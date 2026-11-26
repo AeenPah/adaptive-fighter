@@ -10,6 +10,11 @@ import type { Arena } from "../Arena";
 import { Character } from "./Character";
 
 export class Player extends Character {
+  private attackRange = 2;
+  private attackDamage = 20;
+  private attackCooldown = 0.8;
+  private lastAttackTime = 0;
+
   constructor(scene: Scene) {
     const mesh = MeshBuilder.CreateBox(
       "player",
@@ -50,5 +55,19 @@ export class Player extends Character {
       bounds.minZ,
       Math.min(bounds.maxZ, this.mesh.position.z),
     );
+  }
+
+  attack(target: Character, deltaTime: number) {
+    if (this.lastAttackTime > 0) {
+      this.lastAttackTime -= deltaTime;
+      return;
+    }
+
+    const distance = Vector3.Distance(this.position, target.position);
+
+    if (distance > this.attackRange) return;
+
+    target.takeDamage(this.attackDamage);
+    this.lastAttackTime = this.attackCooldown;
   }
 }
