@@ -1,8 +1,7 @@
 import {
-  ArcRotateCamera,
   Engine,
+  FollowCamera,
   KeyboardEventTypes,
-  MeshBuilder,
   Scene,
   Vector3,
 } from "@babylonjs/core";
@@ -27,29 +26,34 @@ export class Game {
   }
 
   start() {
+    // Player
+    const player = new Player(this.scene);
+
+    // npc
+    const npc = new NPC(this.scene);
+
     // Camera
-    const camera = new ArcRotateCamera(
+    const camera = new FollowCamera(
       "camera",
-      -Math.PI / 2,
-      Math.PI / 3,
-      10,
-      Vector3.Zero(),
+      new Vector3(0, 4, -8),
       this.scene,
     );
 
-    camera.attachControl(this.canvas, true);
+    camera.lockedTarget = player.target;
+    camera.radius = 8;
+    camera.heightOffset = 4;
+    camera.rotationOffset = 180;
+
+    camera.cameraAcceleration = 0.05;
+    camera.maxCameraSpeed = 10;
+
+    camera.attachControl(true);
 
     // Arena
     const arena = new Arena(this.scene);
     arena.create();
 
     const bound = arena.getPlayerBounds();
-
-    // Player
-    const player = new Player(this.scene);
-
-    // npc
-    const npc = new NPC(this.scene);
 
     /* ---------------------------- Movement controls --------------------------- */
     const inputMap: { [key: string]: boolean } = {};
@@ -76,8 +80,9 @@ export class Game {
         (inputMap["s"] || inputMap["arrowdown"] ? 1 : 0) -
         (inputMap["w"] || inputMap["arrowup"] ? 1 : 0);
 
-      player.move(x, z, deltaTime, bound);
+      player.move(x, z, deltaTime, bound, camera);
       player.faceTarget(npc.position);
+      npc.faceTarget(player.position);
 
       this.scene.render();
     });

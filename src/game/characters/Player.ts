@@ -1,4 +1,5 @@
 import {
+  Camera,
   Color3,
   MeshBuilder,
   StandardMaterial,
@@ -31,22 +32,20 @@ export class Player {
     z: number,
     deltaTime: number,
     bounds: ReturnType<Arena["getPlayerBounds"]>,
+    camera: Camera,
   ) {
-    // if (
-    //   !Number.isFinite(x) ||
-    //   !Number.isFinite(z) ||
-    //   !Number.isFinite(deltaTime)
-    // )
-    //   return;
+    const forward = camera.getDirection(Vector3.Forward());
+    forward.y = 0;
+    forward.normalize();
 
-    const direction = new Vector3(x, 0, z).normalize();
+    const right = camera.getDirection(Vector3.Right());
+    right.y = 0;
+    right.normalize();
+
+    const direction = forward.scale(-z).add(right.scale(x));
+    direction.normalize();
 
     this.mesh.position.addInPlace(direction.scale(this.speed * deltaTime));
-
-    this.mesh.position.x = Math.max(
-      bounds.minX,
-      Math.min(bounds.maxX, this.mesh.position.x),
-    );
 
     this.mesh.position.z = Math.max(
       bounds.minZ,
@@ -56,6 +55,10 @@ export class Player {
 
   get position(): Vector3 {
     return this.mesh.position;
+  }
+
+  get target(): Mesh {
+    return this.mesh;
   }
 
   faceTarget(targetPosition: Vector3) {
