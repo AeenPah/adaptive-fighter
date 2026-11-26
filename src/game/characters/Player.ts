@@ -6,6 +6,7 @@ import {
   type Mesh,
   type Scene,
 } from "@babylonjs/core";
+import type { Arena } from "../Arena";
 
 export class Player {
   private mesh: Mesh;
@@ -25,7 +26,12 @@ export class Player {
     this.mesh.material = material;
   }
 
-  move(x: number, z: number, deltaTime: number) {
+  move(
+    x: number,
+    z: number,
+    deltaTime: number,
+    bounds: ReturnType<Arena["getPlayerBounds"]>,
+  ) {
     // if (
     //   !Number.isFinite(x) ||
     //   !Number.isFinite(z) ||
@@ -37,8 +43,15 @@ export class Player {
 
     this.mesh.position.addInPlace(direction.scale(this.speed * deltaTime));
 
-    this.mesh.position.x = Math.max(-7.5, Math.min(7.5, this.mesh.position.x));
-    this.mesh.position.z = Math.max(-7.5, Math.min(7.5, this.mesh.position.z));
+    this.mesh.position.x = Math.max(
+      bounds.minX,
+      Math.min(bounds.maxX, this.mesh.position.x),
+    );
+
+    this.mesh.position.z = Math.max(
+      bounds.minZ,
+      Math.min(bounds.maxZ, this.mesh.position.z),
+    );
   }
 
   get position(): Vector3 {

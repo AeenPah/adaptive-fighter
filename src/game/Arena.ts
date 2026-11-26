@@ -11,6 +11,10 @@ import {
 export class Arena {
   private scene: Scene;
 
+  private width = 16;
+  private depth = 16;
+  private wallThickness = 0.5;
+
   constructor(scene: Scene) {
     this.scene = scene;
   }
@@ -24,7 +28,7 @@ export class Arena {
   private createFloor() {
     const ground = MeshBuilder.CreateGround(
       "ground",
-      { width: 16, height: 16 },
+      { width: this.width, height: this.depth },
       this.scene,
     );
 
@@ -42,10 +46,10 @@ export class Arena {
     material.diffuseColor = new Color3(0.12, 0.14, 0.19);
 
     const walls = [
-      { name: "north", width: 16, depth: 0.5, x: 0, z: 8 },
-      { name: "south", width: 16, depth: 0.5, x: 0, z: -8 },
-      { name: "east", width: 0.5, depth: 16, x: 8, z: 0 },
-      { name: "west", width: 0.5, depth: 16, x: -8, z: 0 },
+      { name: "north", width: this.width, depth: 0.5, x: 0, z: 8 },
+      { name: "south", width: this.width, depth: 0.5, x: 0, z: -8 },
+      { name: "east", width: 0.5, depth: this.depth, x: 8, z: 0 },
+      { name: "west", width: 0.5, depth: this.depth, x: -8, z: 0 },
     ];
 
     walls.forEach((wall) => {
@@ -78,5 +82,16 @@ export class Arena {
     shadowGenerator.useBlurExponentialShadowMap = true;
 
     return shadowGenerator;
+  }
+
+  getPlayerBounds() {
+    const margin = this.wallThickness / 2 + 0.5;
+
+    return {
+      minX: -this.width / 2 + margin,
+      maxX: this.width / 2 - margin,
+      minZ: -this.depth / 2 + margin,
+      maxZ: this.depth / 2 - margin,
+    };
   }
 }

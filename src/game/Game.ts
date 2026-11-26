@@ -41,6 +41,8 @@ export class Game {
     const arena = new Arena(this.scene);
     arena.create();
 
+    const bound = arena.getPlayerBounds();
+
     // Player
     const player = new Player(this.scene);
 
@@ -77,7 +79,7 @@ export class Game {
         (inputMap["s"] || inputMap["arrowdown"] ? 1 : 0) -
         (inputMap["w"] || inputMap["arrowup"] ? 1 : 0);
 
-      player.move(x, z, deltaTime);
+      player.move(x, z, deltaTime, bound);
 
       this.scene.render();
     });
