@@ -33,8 +33,9 @@ export class Player {
     // )
     //   return;
 
-    this.mesh.position.x += x * this.speed * deltaTime;
-    this.mesh.position.z += z * this.speed * deltaTime;
+    const direction = new Vector3(x, 0, z).normalize();
+
+    this.mesh.position.addInPlace(direction.scale(this.speed * deltaTime));
 
     this.mesh.position.x = Math.max(-7.5, Math.min(7.5, this.mesh.position.x));
     this.mesh.position.z = Math.max(-7.5, Math.min(7.5, this.mesh.position.z));
