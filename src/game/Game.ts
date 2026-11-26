@@ -8,6 +8,7 @@ import {
 } from "@babylonjs/core";
 import { Arena } from "./Arena";
 import { Player } from "./characters/Player";
+import { NPC } from "./characters/NPC";
 
 export class Game {
   canvas: HTMLCanvasElement;
@@ -38,6 +39,7 @@ export class Game {
 
     camera.attachControl(this.canvas, true);
 
+    // Arena
     const arena = new Arena(this.scene);
     arena.create();
 
@@ -47,12 +49,7 @@ export class Game {
     const player = new Player(this.scene);
 
     // npc
-    const npc = MeshBuilder.CreateBox(
-      "npc",
-      { height: 1, width: 1, depth: 1 },
-      this.scene,
-    );
-    npc.position.x = 2;
+    const npc = new NPC(this.scene);
 
     /* ---------------------------- Movement controls --------------------------- */
     const inputMap: { [key: string]: boolean } = {};
