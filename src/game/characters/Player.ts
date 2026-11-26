@@ -57,4 +57,10 @@ export class Player {
   get position(): Vector3 {
     return this.mesh.position;
   }
+
+  faceTarget(targetPosition: Vector3) {
+    const direction = targetPosition.subtract(this.mesh.position);
+
+    this.mesh.rotation.y = Math.atan2(direction.x, direction.z);
+  }
 }

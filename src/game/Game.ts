@@ -80,6 +80,7 @@ export class Game {
         (inputMap["w"] || inputMap["arrowup"] ? 1 : 0);
 
       player.move(x, z, deltaTime, bound);
+      player.faceTarget(npc.position);
 
       this.scene.render();
     });
