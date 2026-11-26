@@ -7,6 +7,7 @@ import {
   Vector3,
 } from "@babylonjs/core";
 import { Arena } from "./Arena";
+import { Player } from "./characters/Player";
 
 export class Game {
   canvas: HTMLCanvasElement;
@@ -41,12 +42,7 @@ export class Game {
     arena.create();
 
     // Player
-    const player = MeshBuilder.CreateBox(
-      "player",
-      { height: 2, width: 1, depth: 1 },
-      this.scene,
-    );
-    player.position.x = -2;
+    const player = new Player(this.scene);
 
     // npc
     const npc = MeshBuilder.CreateBox(
@@ -58,7 +54,6 @@ export class Game {
 
     /* ---------------------------- Movement controls --------------------------- */
     const inputMap: { [key: string]: boolean } = {};
-    const speed = 0.1;
 
     this.scene.onKeyboardObservable.add((kbInfo) => {
       const key = kbInfo.event.key.toLowerCase();
@@ -72,21 +67,17 @@ export class Game {
 
     /* ------------------------- Render loop + movement ------------------------- */
     this.engine.runRenderLoop(() => {
-      // Forward / Backward
-      if (inputMap["w"] || inputMap["arrowup"]) {
-        player.position.z -= speed;
-      }
-      if (inputMap["s"] || inputMap["arrowdown"]) {
-        player.position.z += speed;
-      }
+      const deltaTime = this.engine.getDeltaTime() / 1000;
 
-      // Left / Right
-      if (inputMap["a"] || inputMap["arrowleft"]) {
-        player.position.x -= speed;
-      }
-      if (inputMap["d"] || inputMap["arrowright"]) {
-        player.position.x += speed;
-      }
+      const x =
+        (inputMap["d"] || inputMap["arrowright"] ? 1 : 0) -
+        (inputMap["a"] || inputMap["arrowleft"] ? 1 : 0);
+
+      const z =
+        (inputMap["s"] || inputMap["arrowdown"] ? 1 : 0) -
+        (inputMap["w"] || inputMap["arrowup"] ? 1 : 0);
+
+      player.move(x, z, deltaTime);
 
       this.scene.render();
     });
