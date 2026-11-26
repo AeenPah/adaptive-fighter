@@ -8,6 +8,7 @@ import {
 import { Arena } from "./Arena";
 import { Player } from "./characters/Player";
 import { NPC } from "./characters/NPC";
+import { HealthUI } from "./UI/HealthUI";
 
 export class Game {
   canvas: HTMLCanvasElement;
@@ -68,6 +69,9 @@ export class Game {
       }
     });
 
+    /* ----------------------------------- UI ----------------------------------- */
+    const healthUI = new HealthUI(this.scene);
+
     /* ------------------------- Render loop + movement ------------------------- */
     this.engine.runRenderLoop(() => {
       const deltaTime = this.engine.getDeltaTime() / 1000;
@@ -90,6 +94,7 @@ export class Game {
 
       npc.moveTowardsPlayer(player, deltaTime / 4);
 
+      healthUI.update(player, npc);
       this.scene.render();
     });
   }

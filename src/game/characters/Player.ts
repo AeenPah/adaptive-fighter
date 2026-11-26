@@ -55,6 +55,11 @@ export class Player extends Character {
       bounds.minZ,
       Math.min(bounds.maxZ, this.mesh.position.z),
     );
+
+    this.mesh.position.x = Math.max(
+      bounds.minX,
+      Math.min(bounds.maxX, this.mesh.position.x),
+    );
   }
 
   attack(target: Character, deltaTime: number) {
