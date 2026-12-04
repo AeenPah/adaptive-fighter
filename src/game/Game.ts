@@ -48,6 +48,8 @@ export class Game {
     camera.cameraAcceleration = 0.05;
     camera.maxCameraSpeed = 10;
 
+    // Arrow keys are reserved for player movement.
+    camera.inputs.remove(camera.inputs.attached.keyboard);
     camera.attachControl(true);
 
     // Arena
