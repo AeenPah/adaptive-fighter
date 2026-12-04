@@ -26,7 +26,7 @@ export class Game {
     this.scene = new Scene(this.engine);
   }
 
-  start() {
+  start(onRoundEnd: (playerWon: boolean) => void) {
     // Player
     const player = new Player(this.scene);
 
@@ -99,6 +99,11 @@ export class Game {
 
       healthUI.update(player, npc);
       this.scene.render();
+
+      if (!player.isAlive || !npc.isAlive) {
+        this.engine.stopRenderLoop();
+        onRoundEnd(player.isAlive);
+      }
     });
   }
 }

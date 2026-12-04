@@ -7,8 +7,15 @@
     <title>adaptive-fighter</title>
   </head>
   <body>
-    <div id="app"></div>
-    <canvas id="renderCanvas"></canvas>
+    <canvas id="renderCanvas" aria-describedby="controls-guide"></canvas>
+    <div id="controls-guide" class="controls-guide">
+      <span>Move <kbd>WASD</kbd> or <kbd>Arrow keys</kbd></span>
+      <span>Attack <kbd>Space</kbd></span>
+    </div>
+    <dialog id="round-result" aria-labelledby="round-result-title">
+      <h1 id="round-result-title"></h1>
+      <button id="restart-game" type="button" autofocus>Restart game</button>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

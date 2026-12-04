@@ -10,3 +10,64 @@ html, body {
   height: 100%;
   display: block;
 }
+
+.controls-guide {
+  position: fixed;
+  inset-inline: 12px;
+  bottom: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  padding: 8px 12px;
+  border: 1px solid #ffffff30;
+  border-radius: 8px;
+  background: #10141de8;
+  color: #f0f3f8;
+  font: 0.875rem/1.5 system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.controls-guide kbd {
+  display: inline-block;
+  padding-inline: 5px;
+  border: 1px solid #ffffff40;
+  border-radius: 4px;
+  color: white;
+  font: inherit;
+}
+
+#round-result {
+  padding: 24px 32px;
+  border: 1px solid #ffffff30;
+  border-radius: 12px;
+  background: #10141d;
+  color: #f0f3f8;
+  font-family: system-ui, sans-serif;
+  text-align: center;
+}
+
+#round-result::backdrop {
+  background: #0009;
+}
+
+#round-result h1 {
+  margin: 0 0 16px;
+  font-size: 1.5rem;
+}
+
+#restart-game {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #f0f3f8;
+  color: #10141d;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
