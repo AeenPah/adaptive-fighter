@@ -3,6 +3,7 @@ html, body {
   height: 100%;
   margin: 0;
   overflow: hidden;
+  background: #10141d;
 }
 
 #renderCanvas {
@@ -61,7 +62,7 @@ html, body {
   font-size: 1.5rem;
 }
 
-#restart-game {
+.game-button {
   padding: 8px 16px;
   border: 0;
   border-radius: 6px;
@@ -70,4 +71,10 @@ html, body {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+#quick-start {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
 }
