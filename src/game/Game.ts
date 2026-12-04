@@ -60,12 +60,14 @@ export class Game {
 
     /* ---------------------------- Movement controls --------------------------- */
     const inputMap: { [key: string]: boolean } = {};
+    let dodgePressed = false;
 
     this.scene.onKeyboardObservable.add((kbInfo) => {
       const key = kbInfo.event.key.toLowerCase();
 
       if (kbInfo.type === KeyboardEventTypes.KEYDOWN) {
         inputMap[key] = true;
+        if (key === "shift" && !kbInfo.event.repeat) dodgePressed = true;
       } else if (kbInfo.type === KeyboardEventTypes.KEYUP) {
         inputMap[key] = false;
       }
@@ -97,16 +99,20 @@ export class Game {
         (inputMap["s"] || inputMap["arrowdown"] ? 1 : 0) -
         (inputMap["w"] || inputMap["arrowup"] ? 1 : 0);
 
-      player.updateAttackCooldown(deltaTime);
+      player.updateCombatCooldowns(deltaTime);
+      player.move(
+        x, z, deltaTime, bound, camera, npc.position, dodgePressed, inputMap["f"] === true,
+      );
+      dodgePressed = false;
+      player.faceTarget(npc.position);
+
       if (inputMap[" "]) {
         player.attack(npc);
       }
 
-      player.move(x, z, deltaTime, bound, camera, npc.position);
       npc.pursueAndAttackPlayer(player, deltaTime);
-      player.faceTarget(npc.position);
 
-      healthUI.update(player, npc);
+      healthUI.update(player, npc, player.action, npc.action);
       this.scene.render();
 
       if (!player.isAlive || !npc.isAlive) {
