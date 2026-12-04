@@ -84,8 +84,9 @@ export class Game {
         (inputMap["s"] || inputMap["arrowdown"] ? 1 : 0) -
         (inputMap["w"] || inputMap["arrowup"] ? 1 : 0);
 
+      player.update(deltaTime);
       if (inputMap[" "]) {
-        player.attack(npc, deltaTime * 5);
+        player.attack(npc);
       }
 
       player.move(x, z, deltaTime, bound, camera);

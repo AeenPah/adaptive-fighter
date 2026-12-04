@@ -13,7 +13,7 @@ export class Player extends Character {
   private attackRange = 2;
   private attackDamage = 20;
   private attackCooldown = 0.8;
-  private lastAttackTime = 0;
+  private attackCooldownRemaining = 0;
 
   constructor(scene: Scene) {
     const mesh = MeshBuilder.CreateBox(
@@ -62,17 +62,18 @@ export class Player extends Character {
     );
   }
 
-  attack(target: Character, deltaTime: number) {
-    if (this.lastAttackTime > 0) {
-      this.lastAttackTime -= deltaTime;
-      return;
-    }
+  update(deltaTime: number) {
+    this.attackCooldownRemaining = Math.max(0, this.attackCooldownRemaining - deltaTime);
+  }
+
+  attack(target: Character) {
+    if (this.attackCooldownRemaining > 0) return;
 
     const distance = Vector3.Distance(this.position, target.position);
 
     if (distance > this.attackRange) return;
 
     target.takeDamage(this.attackDamage);
-    this.lastAttackTime = this.attackCooldown;
+    this.attackCooldownRemaining = this.attackCooldown;
   }
 }
