@@ -92,7 +92,7 @@ export class Game {
       player.faceTarget(npc.position);
       // npc.faceTarget(player.position);
 
-      npc.moveTowardsPlayer(player, deltaTime / 4);
+      // npc.moveTowardsPlayer(player, deltaTime / 4);
 
       healthUI.update(player, npc);
       this.scene.render();
