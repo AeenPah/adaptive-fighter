@@ -73,6 +73,17 @@ export class Game {
 
     /* ----------------------------------- UI ----------------------------------- */
     const healthUI = new HealthUI(this.scene);
+    let roundEnded = false;
+
+    const resizeView = () => {
+      this.engine.resize();
+      if (roundEnded) this.scene.render();
+    };
+
+    window.addEventListener("resize", resizeView);
+    this.scene.onDisposeObservable.addOnce(() => {
+      window.removeEventListener("resize", resizeView);
+    });
 
     /* ------------------------- Render loop + movement ------------------------- */
     this.engine.runRenderLoop(() => {
@@ -91,7 +102,7 @@ export class Game {
         player.attack(npc);
       }
 
-      player.move(x, z, deltaTime, bound, camera);
+      player.move(x, z, deltaTime, bound, camera, npc.position);
       player.faceTarget(npc.position);
       // npc.faceTarget(player.position);
 
@@ -101,6 +112,7 @@ export class Game {
       this.scene.render();
 
       if (!player.isAlive || !npc.isAlive) {
+        roundEnded = true;
         this.engine.stopRenderLoop();
         onRoundEnd(player.isAlive);
       }

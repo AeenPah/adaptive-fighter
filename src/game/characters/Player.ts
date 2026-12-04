@@ -14,6 +14,8 @@ export class Player extends Character {
   private attackDamage = 20;
   private attackCooldown = 0.8;
   private attackCooldownRemaining = 0;
+  // Combined corner radii of the two 1-by-1 fighter meshes.
+  private readonly opponentClearance = Math.SQRT2;
 
   constructor(scene: Scene) {
     const mesh = MeshBuilder.CreateBox(
@@ -37,6 +39,7 @@ export class Player extends Character {
     deltaTime: number,
     bounds: ReturnType<Arena["getPlayerBounds"]>,
     camera: Camera,
+    opponentPosition: Vector3,
   ) {
     const forward = camera.getDirection(Vector3.Forward());
     forward.y = 0;
@@ -49,17 +52,33 @@ export class Player extends Character {
     const direction = forward.scale(-z).add(right.scale(x));
     direction.normalize();
 
-    this.mesh.position.addInPlace(direction.scale(this.speed * deltaTime));
+    const nextPosition = this.position.add(direction.scale(this.speed * deltaTime));
+    nextPosition.x = Math.max(bounds.minX, Math.min(bounds.maxX, nextPosition.x));
+    nextPosition.z = Math.max(bounds.minZ, Math.min(bounds.maxZ, nextPosition.z));
 
-    this.mesh.position.z = Math.max(
-      bounds.minZ,
-      Math.min(bounds.maxZ, this.mesh.position.z),
-    );
+    const movement = nextPosition.subtract(this.position);
+    const distance = movement.length();
+    if (distance === 0) return;
+    movement.scaleInPlace(1 / distance);
 
-    this.mesh.position.x = Math.max(
-      bounds.minX,
-      Math.min(bounds.maxX, this.mesh.position.x),
-    );
+    const toOpponent = opponentPosition.subtract(this.position);
+    toOpponent.y = 0;
+    const distanceToClosestPoint = Vector3.Dot(toOpponent, movement);
+    const clearanceSquared = this.opponentClearance ** 2;
+    const distanceFromPathSquared =
+      toOpponent.lengthSquared() - distanceToClosestPoint ** 2;
+
+    if (distanceToClosestPoint > 0 && distanceFromPathSquared < clearanceSquared) {
+      // Stop where the movement path first meets the opponent's collision circle.
+      const contactDistance =
+        distanceToClosestPoint - Math.sqrt(clearanceSquared - distanceFromPathSquared);
+      if (contactDistance < distance) {
+        this.position.addInPlace(movement.scale(Math.max(0, contactDistance)));
+        return;
+      }
+    }
+
+    this.position.copyFrom(nextPosition);
   }
 
   update(deltaTime: number) {
