@@ -97,16 +97,14 @@ export class Game {
         (inputMap["s"] || inputMap["arrowdown"] ? 1 : 0) -
         (inputMap["w"] || inputMap["arrowup"] ? 1 : 0);
 
-      player.update(deltaTime);
+      player.updateAttackCooldown(deltaTime);
       if (inputMap[" "]) {
         player.attack(npc);
       }
 
       player.move(x, z, deltaTime, bound, camera, npc.position);
+      npc.pursueAndAttackPlayer(player, deltaTime);
       player.faceTarget(npc.position);
-      // npc.faceTarget(player.position);
-
-      // npc.moveTowardsPlayer(player, deltaTime / 4);
 
       healthUI.update(player, npc);
       this.scene.render();

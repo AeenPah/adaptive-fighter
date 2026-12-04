@@ -47,8 +47,8 @@ Keep responsibilities separated. Avoid putting all game logic inside the `Game` 
 ### NPC
 
 - An NPC exists in the arena.
-- The NPC has its own `faceTarget` method.
-- The NPC should face the player's position.
+- The NPC faces and pursues the player.
+- The NPC stops within melee range and attacks on a cooldown.
 
 ### Rotation
 
@@ -58,8 +58,9 @@ Keep responsibilities separated. Avoid putting all game logic inside the `Game` 
 
 ### UI
 
-- A simple health indicator is being developed.
-- The health display should appear at the top of the screen.
+- Both fighters' health bars appear at the top of the screen.
+- A keyboard guide appears at the bottom of the screen.
+- When either fighter is defeated, the game displays the result and a restart button.
 
 ## 5. Development Principles
 
@@ -103,10 +104,10 @@ The following is a preliminary roadmap, not a list of features already implement
 - [x] Implement player facing logic.
 - [x] Implement NPC facing logic.
 - [x] Complete the health UI.
-- [ ] Implement combat mechanics.
-- [ ] Implement damage and health management.
-- [ ] Implement NPC behavior and AI.
-- [ ] Add game states and gameplay flow.
+- [x] Implement basic melee combat with range and cooldowns for both fighters.
+- [x] Apply damage, update health bars, and detect defeat at zero health.
+- [x] Implement basic NPC facing, pursuit, and attacks.
+- [x] End the round on defeat and offer a restart.
 - [ ] Polish the game experience.
 
 ## 8. Important Development Rule

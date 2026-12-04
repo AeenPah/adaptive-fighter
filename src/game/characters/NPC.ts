@@ -2,7 +2,11 @@ import { MeshBuilder, type Scene } from "@babylonjs/core";
 import { Character } from "./Character";
 
 export class NPC extends Character {
-  private fightingDistance = 2.5;
+  private readonly chaseSpeed = 1.25;
+  private readonly fightingDistance = 1.5;
+  private readonly attackDamage = 10;
+  private readonly attackCooldown = 1.2;
+  private attackCooldownRemaining = 0;
 
   constructor(scene: Scene) {
     const mesh = MeshBuilder.CreateBox(
@@ -16,18 +20,25 @@ export class NPC extends Character {
     super(mesh);
   }
 
-  moveTowardsPlayer(player: Character, deltaTime: number) {
-    const direction = player.position.subtract(this.position);
-    direction.y = 0;
+  pursueAndAttackPlayer(player: Character, deltaTime: number) {
+    if (!this.isAlive || !player.isAlive) return;
 
-    const distance = direction.length();
-
+    this.attackCooldownRemaining = Math.max(0, this.attackCooldownRemaining - deltaTime);
     this.faceTarget(player.position);
 
-    if (distance <= this.fightingDistance) return;
+    const direction = player.position.subtract(this.position);
+    direction.y = 0;
+    const distance = direction.length();
 
-    direction.normalize();
+    if (distance > this.fightingDistance) {
+      const distanceToRange = distance - this.fightingDistance;
+      const step = Math.min(this.chaseSpeed * deltaTime, distanceToRange);
+      this.position.addInPlace(direction.scale(step / distance));
+      if (step < distanceToRange) return;
+    }
 
-    this.position.addInPlace(direction.scale(this.speed * deltaTime));
+    if (this.attackCooldownRemaining > 0) return;
+    player.takeDamage(this.attackDamage);
+    this.attackCooldownRemaining = this.attackCooldown;
   }
 }

@@ -81,7 +81,7 @@ export class Player extends Character {
     this.position.copyFrom(nextPosition);
   }
 
-  update(deltaTime: number) {
+  updateAttackCooldown(deltaTime: number) {
     this.attackCooldownRemaining = Math.max(0, this.attackCooldownRemaining - deltaTime);
   }
 
