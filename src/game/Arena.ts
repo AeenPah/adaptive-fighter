@@ -45,11 +45,13 @@ export class Arena {
 
     material.diffuseColor = new Color3(0.12, 0.14, 0.19);
 
+    const halfWidth = this.width / 2;
+    const halfDepth = this.depth / 2;
     const walls = [
-      { name: "north", width: this.width, depth: 0.5, x: 0, z: 8 },
-      { name: "south", width: this.width, depth: 0.5, x: 0, z: -8 },
-      { name: "east", width: 0.5, depth: this.depth, x: 8, z: 0 },
-      { name: "west", width: 0.5, depth: this.depth, x: -8, z: 0 },
+      { name: "north", width: this.width, depth: this.wallThickness, x: 0, z: halfDepth },
+      { name: "south", width: this.width, depth: this.wallThickness, x: 0, z: -halfDepth },
+      { name: "east", width: this.wallThickness, depth: this.depth, x: halfWidth, z: 0 },
+      { name: "west", width: this.wallThickness, depth: this.depth, x: -halfWidth, z: 0 },
     ];
 
     walls.forEach((wall) => {
