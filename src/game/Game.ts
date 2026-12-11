@@ -1,4 +1,5 @@
 import {
+  type AbstractMesh,
   Engine,
   FollowCamera,
   KeyboardEventTypes,
@@ -11,9 +12,9 @@ import { NPC } from "./characters/NPC";
 import { HealthUI } from "./UI/HealthUI";
 
 export class Game {
-  canvas: HTMLCanvasElement;
-  engine: Engine;
-  scene: Scene;
+  readonly canvas: HTMLCanvasElement;
+  private readonly engine: Engine;
+  private readonly scene: Scene;
 
   constructor(canvasId: string) {
     const canvas = document.querySelector<HTMLCanvasElement>(`#${canvasId}`);
@@ -27,36 +28,16 @@ export class Game {
   }
 
   start(onRoundEnd: (playerWon: boolean) => void) {
-    // Player
     const player = new Player(this.scene);
 
-    // npc
     const npc = new NPC(this.scene);
 
-    // Camera
-    const camera = new FollowCamera(
-      "camera",
-      new Vector3(0, 4, -8),
-      this.scene,
-    );
+    const camera = this.createFollowCamera(player.target);
 
-    camera.lockedTarget = player.target;
-    camera.radius = 8;
-    camera.heightOffset = 4;
-    camera.rotationOffset = 180;
-
-    camera.cameraAcceleration = 0.05;
-    camera.maxCameraSpeed = 10;
-
-    // Arrow keys are reserved for player movement.
-    camera.inputs.remove(camera.inputs.attached.keyboard);
-    camera.attachControl(true);
-
-    // Arena
     const arena = new Arena(this.scene);
     arena.create();
 
-    const bound = arena.getPlayerBounds();
+    const bounds = arena.getPlayerBounds();
 
     /* ---------------------------- Movement controls --------------------------- */
     const inputMap: { [key: string]: boolean } = {};
@@ -99,9 +80,18 @@ export class Game {
         (inputMap["s"] || inputMap["arrowdown"] ? 1 : 0) -
         (inputMap["w"] || inputMap["arrowup"] ? 1 : 0);
 
+      const blockHeld = inputMap["f"] === true;
+
       player.updateCombatCooldowns(deltaTime);
       player.move(
-        x, z, deltaTime, bound, camera, npc.position, dodgePressed, inputMap["f"] === true,
+        x,
+        z,
+        deltaTime,
+        bounds,
+        camera,
+        npc.position,
+        dodgePressed,
+        blockHeld,
       );
       dodgePressed = false;
       player.faceTarget(npc.position);
@@ -121,5 +111,31 @@ export class Game {
         onRoundEnd(player.isAlive);
       }
     });
+  }
+
+  dispose() {
+    this.engine.dispose();
+  }
+
+  private createFollowCamera(target: AbstractMesh) {
+    const camera = new FollowCamera(
+      "camera",
+      new Vector3(0, 4, -8),
+      this.scene,
+    );
+
+    camera.lockedTarget = target;
+    camera.radius = 8;
+    camera.heightOffset = 4;
+    camera.rotationOffset = 180;
+
+    camera.cameraAcceleration = 0.05;
+    camera.maxCameraSpeed = 10;
+
+    // Arrow keys are reserved for player movement.
+    camera.inputs.remove(camera.inputs.attached.keyboard);
+    camera.attachControl(true);
+
+    return camera;
   }
 }

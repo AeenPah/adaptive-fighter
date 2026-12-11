@@ -10,7 +10,7 @@ let game: Game | undefined;
 resultDialog.addEventListener("cancel", (event) => event.preventDefault());
 
 function startRound() {
-  game?.engine.dispose();
+  game?.dispose();
   game = new Game("renderCanvas");
   game.start((playerWon) => {
     resultTitle.textContent = playerWon ? "You win!" : "You lost";

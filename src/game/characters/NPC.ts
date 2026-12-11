@@ -4,8 +4,8 @@ import type { Player } from "./Player";
 
 export class NPC extends Character {
   private readonly chaseSpeed = 1.25;
-  private readonly fightingDistance = 1.5;
-  private readonly attackRange = 1.65;
+  private readonly chaseStopDistance = 1.5;
+  private readonly hitRange = 1.65;
   private readonly attackWindUp = 0.55;
   private readonly attackDisplayTime = 0.2;
   private readonly attackDamage = 10;
@@ -47,17 +47,17 @@ export class NPC extends Character {
     if (this.windUpRemaining > 0) {
       this.windUpRemaining = Math.max(0, this.windUpRemaining - deltaTime);
       if (this.windUpRemaining === 0) {
-        if (distance <= this.attackRange) player.receiveAttack(this.attackDamage, this.position);
+        if (distance <= this.hitRange) player.receiveAttack(this.attackDamage, this.position);
         this.attackCooldownRemaining = this.attackCooldown;
       }
       return;
     }
 
-    if (distance > this.fightingDistance) {
-      const distanceToRange = distance - this.fightingDistance;
-      const step = Math.min(this.chaseSpeed * deltaTime, distanceToRange);
+    if (distance > this.chaseStopDistance) {
+      const distanceToStop = distance - this.chaseStopDistance;
+      const step = Math.min(this.chaseSpeed * deltaTime, distanceToStop);
       this.position.addInPlace(direction.scale(step / distance));
-      if (step < distanceToRange) return;
+      if (step < distanceToStop) return;
     }
 
     if (this.attackCooldownRemaining > 0) return;
