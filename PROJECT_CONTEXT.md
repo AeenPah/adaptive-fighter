@@ -1,123 +1,77 @@
-# AI Game Project — Project Context
+# Adaptive Fighter
 
-## 1. Project Overview
+Adaptive Fighter is a browser-based 3D melee game and a personal project for learning how game AI works. The goal is a fair opponent that plays to win, recognizes player habits and adapts across rounds in the same session.
 
-We are building a 3D game using Babylon.js and TypeScript.
+**Current status** — A complete round is playable against a fixed pursuit-and-attack NPC. Adaptive AI is in the design phase. The next decision is which moves and timings to give both fighters so each tactic has a counter.
 
-The project is being developed incrementally, with a focus on creating a clean, maintainable architecture.
+## Where to start
 
-The game currently has a 3D arena, a player character, an NPC opponent, and basic character movement and facing logic.
+| Document | What it covers |
+| --- | --- |
+| This file | Current gameplay, code structure, general milestones and development practices |
+| [AI design](docs/AI_DESIGN.md) | Agreed goals, proposed architecture, learning algorithms, evaluation and open decisions |
+| [AI roadmap](docs/AI_ROADMAP.md) | Implementation order, progress and completion criteria, starting with Phase 0 |
 
-## 2. Technology Stack
+## Run the game
 
-- **Language:** TypeScript
-- **3D Engine:** Babylon.js
-- **Environment:** Web browser
-- **Rendering:** Babylon.js render loop
+The project uses TypeScript, Babylon.js Core and GUI, and Vite. Run these commands from the project root.
 
-## 3. Current Architecture
+| Command | Purpose |
+| --- | --- |
+| `npm ci` | Install dependencies from the lockfile on a fresh checkout |
+| `npm run dev` | Start the development server |
+| `npm run build` | Run TypeScript checks and build for production |
+| `npm run preview` | Serve the production build locally |
 
-The project uses classes to separate responsibilities.
+## Current gameplay
 
-Current main components:
+Start a round with Quick Start. The third-person camera follows the player, who automatically faces the NPC.
 
-- `Game`: Initializes and manages the engine, scene, camera, lighting, input, and render loop.
-- `Arena`: Responsible for creating the game arena.
-- `Player`: Represents the player character and handles player-related behavior.
-- `NPC`: Represents the opponent and handles NPC-related behavior.
+| Input | Action |
+| --- | --- |
+| WASD or arrow keys | Move relative to the camera |
+| Space | Attack in melee range. Hold to repeat when ready. |
+| Hold F | Block frontal attacks for reduced damage and move more slowly |
+| Shift while moving | Dodge in the movement direction |
 
-Keep responsibilities separated. Avoid putting all game logic inside the `Game` class.
+The player strikes immediately and cannot attack while blocking or dodging. The NPC approaches, winds up and checks range again when the strike lands. It cannot block or dodge. The fighters also differ in speed, reach, damage and timing. These differences affect win rates, so establish shared combat rules before comparing AI strategies.
 
-## 4. Current Game Setup
+The HUD shows health and current actions. A keyboard guide appears below the arena view. Defeat stops the round and opens a result dialog with a restart button.
 
-### Camera
+## Code map
 
-- Third-person camera.
-- The camera should stay behind the player.
-- The player should be visible from behind.
-- The NPC should be visible in front of the player.
+| File | Current responsibility |
+| --- | --- |
+| [main.ts](src/main.ts) | Start and restart rounds, dispose of the previous game and show results |
+| [Game.ts](src/game/Game.ts) | Set up the engine, scene, camera and input. Coordinate fighter updates, UI, rendering and defeat detection. |
+| [Arena.ts](src/game/Arena.ts) | Build the arena and provide player movement bounds |
+| [Character.ts](src/game/characters/Character.ts) | Share mesh access, position, facing, health and damage handling |
+| [Player.ts](src/game/characters/Player.ts) | Handle movement, opponent clearance, attacks, directional blocking and dodging |
+| [NPC.ts](src/game/characters/NPC.ts) | Handle pursuit, attack preparation, range checks and cooldowns |
+| [HealthUI.ts](src/game/UI/HealthUI.ts) | Display fighter health and actions |
 
-### Player
+Two details matter when extending the game.
 
-- The player has basic movement.
-- Movement is controlled using keyboard input.
-- Movement is updated through the render loop using delta time.
-- The player can face a target using a `faceTarget` method.
+- The 180° rotation offset belongs to the follow camera in `Game.ts`. Check camera orientation, movement and fighter facing together before changing it.
+- Restart creates a new `Game` and new fighters. Future session memory must survive that replacement while pending combat events and round statistics reset.
 
-### NPC
+## General milestones
 
-- An NPC exists in the arena.
-- The NPC faces and pursues the player.
-- The NPC stops within melee range and attacks on a cooldown.
+- [x] Build the arena, fighters, follow camera, movement and facing.
+- [x] Implement melee combat, player defenses, NPC pursuit and health feedback.
+- [x] End a round on defeat and support rematches.
+- [ ] Establish shared fighter capabilities and reliable combat outcomes.
+- [ ] Integrate and evaluate the adaptive opponent using the [AI roadmap](docs/AI_ROADMAP.md).
+- [ ] Polish combat feedback and the overall game experience.
 
-### Rotation
+## Development workflow
 
-- Player and NPC facing directions must be handled correctly.
-- The player currently uses a rotation offset of 180 degrees to correct the model's forward direction.
-- Do not change this behavior without understanding the model's coordinate orientation.
+Work on one feature at a time. The developer makes final gameplay and architecture decisions. Discuss new libraries and significant architectural changes before introducing them.
 
-### UI
+1. Inspect the relevant code and explain how the feature fits. For AI work, explain the concept and math with a small example.
+2. Define the interface and expected behavior. Keep classes focused, reuse existing code and keep coordination in `Game`.
+3. Implement the smallest useful change in TypeScript. Write the initial AI algorithms directly and keep decision logic independent of rendering. Use elapsed time for movement and timers.
+4. Test the behavior in isolation, then integrate it and verify it in a round. Preserve unrelated behavior.
+5. Update the relevant documentation and record what was verified.
 
-- Both fighters' health bars appear at the top of the screen.
-- A keyboard guide appears at the bottom of the screen.
-- When either fighter is defeated, the game displays the result and a restart button.
-
-## 5. Development Principles
-
-Follow these rules when working on this project:
-
-1. Use TypeScript and Babylon.js conventions.
-2. Maintain the existing class-based architecture.
-3. Keep classes focused on their own responsibilities.
-4. Avoid unnecessary abstractions and overengineering.
-5. Reuse existing code whenever possible.
-6. Do not rewrite working systems without a good reason.
-7. Keep implementations simple and understandable.
-8. Consider delta time when implementing movement and time-dependent behavior.
-9. Do not introduce new libraries without discussing them first.
-10. Preserve existing behavior unless a change is explicitly requested.
-
-## 6. How the AI Assistant Should Work
-
-The AI coding assistant should:
-
-- First inspect the existing code before making changes.
-- Understand the current architecture and implementation.
-- Explain proposed changes before implementing significant features.
-- Work incrementally, one step at a time.
-- Avoid implementing multiple unrelated features in one step.
-- Prefer simple explanations and practical code examples.
-- Avoid assuming that a feature is required unless it is part of the agreed project direction.
-- Ask before making significant architectural changes.
-
-**Important:** The human developer makes the final decisions about architecture and gameplay.
-
-## 7. Development Roadmap
-
-The following is a preliminary roadmap, not a list of features already implemented.
-
-- [x] Initialize Babylon.js game.
-- [x] Create the arena.
-- [x] Create the player.
-- [x] Create an NPC.
-- [x] Implement basic player movement.
-- [x] Implement player facing logic.
-- [x] Implement NPC facing logic.
-- [x] Complete the health UI.
-- [x] Implement basic melee combat with range and cooldowns for both fighters.
-- [x] Apply damage, update health bars, and detect defeat at zero health.
-- [x] Implement basic NPC facing, pursuit, and attacks.
-- [x] End the round on defeat and offer a restart.
-- [ ] Polish the game experience.
-
-## 8. Important Development Rule
-
-Always distinguish between:
-
-- Features that already exist.
-- Features currently being developed.
-- Features that are only planned.
-
-Never assume a planned feature has already been implemented.
-
-Before starting a new task, inspect the relevant code and explain how the proposed implementation fits into the existing project architecture.
+Keep current behavior, work in progress and proposals clearly labeled. Update this file when controls, architecture, development commands or general milestones change. Record AI decisions and their rationale in the design document. Check off roadmap items when their criteria are met and record the observed results there.
