@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Adaptive Fighter | Project brief</title>
+<style>
+@page{size:A4;margin:0}
+body{max-width:160mm;margin:16mm auto;color:#16293f;font:12pt/1.4 Arial,sans-serif}
+header{border-top:5px solid #087770;padding-top:16px;color:#087770;font:bold 10pt Arial;letter-spacing:2px}
+h1{font-size:34pt;margin:14px 0 0;letter-spacing:-1px}
+h2{font-size:16pt;margin:16px 0 4px;color:#086963}
+p{margin:0} p+p{margin-top:8px}
+.lead{font-size:16pt;line-height:1.35}
+section{background:#eaf5f3;padding:16px 20px;margin-top:24px;border-left:4px solid #087770}
+section h2{margin-top:0}
+</style>
+<header>GAME AI &nbsp; / &nbsp; PROJECT BRIEF</header>
+<h1>Adaptive Fighter</h1>
+<p class="lead">Can a computer opponent recognize a player’s habits and adjust when the player changes tactics?</p>
+<h2>Playable prototype</h2>
+<p>Adaptive Fighter is a one-on-one 3D browser game. The player can attack, block and dodge. The opponent currently follows a fixed pursuit and attack routine.</p>
+<p>I use <b>TypeScript</b> for game logic, <b>Babylon.js</b> for 3D graphics and the interface, and <b>Vite</b> for development and builds.</p>
+<h2>How the opponent will learn</h2>
+<p>The planned AI combines <strong>utility-based decisions</strong> with <strong>reward-based online learning</strong>. The methods may change as I test them.</p>
+<p>I plan to give both fighters the same moves and stamina rules. The opponent will use visible cues with a short reaction delay.</p>
+<p><b>Player modeling.</b> The opponent will estimate how often the player dodges on approach. For example, 6 dodges in 8 approaches gives a 75% estimate. It will compare recent behavior with patterns from earlier rounds in the session.</p>
+<p><b>Utility-based decisions.</b> The opponent will score available tactics using distance, the player’s guard and observed habits. As evidence accumulates, learned results will carry more weight. It will occasionally try other viable tactics to discover whether they work better.</p>
+<p><b>Online learning.</b> After each immediate or delayed strike, the opponent will update that tactic’s value for the original situation using an <strong>exponential moving average (EMA)</strong>. The reward is damage dealt minus damage taken over a fixed interval, divided by maximum health.</p>
+<p><b>New value = old value + learning rate × (reward − old value)</b></p>
+<section><h2>How I’ll test adaptation</h2>
+<p>Will the opponent learn to delay its strike against a player who dodges early? I’ll then change the player’s dodge timing and measure how many attempts it takes to adjust. Under identical combat rules, I’ll compare net damage and win rates for fixed rules, utility scoring alone and utility scoring with learning.</p></section>
+</html>
