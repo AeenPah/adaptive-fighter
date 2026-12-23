@@ -2,13 +2,14 @@
 
 Adaptive Fighter is a browser-based 3D melee game and a personal project for learning how game AI works. The goal is a fair opponent that plays to win, recognizes player habits and adapts across rounds in the same session.
 
-**Current status** — A complete round is playable against a fixed pursuit-and-attack NPC. Adaptive AI is in the design phase. The next decision is which moves and timings to give both fighters so each tactic has a counter.
+**Current status** — A complete round is playable against a fixed pursuit-and-attack NPC. Phase 0 design is complete. Phase 1 starts with shared combat rules and outcome tracking. Timing and counterplay still need playtesting.
 
 ## Where to start
 
 | Document | What it covers |
 | --- | --- |
 | This file | Current gameplay, code structure, general milestones and development practices |
+| [Combat design](docs/COMBAT_DESIGN.md) | Planned shared moves, stamina rules and playtest values |
 | [AI design](docs/AI_DESIGN.md) | Agreed goals, proposed architecture, learning algorithms, evaluation and open decisions |
 | [AI roadmap](docs/AI_ROADMAP.md) | Implementation order, progress and completion criteria, starting with Phase 0 |
 

@@ -1,6 +1,6 @@
 # Adaptive AI implementation roadmap
 
-Use the [AI design](AI_DESIGN.md) for goals and design rationale. Checked items describe existing work or agreed decisions. The first open task is choosing the smallest set of moves that gives both fighters meaningful counterplay.
+Use the [AI design](AI_DESIGN.md) for goals and design rationale. Checked items describe existing work or agreed decisions.
 
 ## Working method
 
@@ -10,14 +10,16 @@ For each feature, explain the concept and math, design the interface, implement 
 
 - [x] Record the goal, fairness rules, learning scope and memory lifetime.
 - [x] Identify the existing pursuit, attacks, defense, health and restart behavior.
-- [ ] Choose the first shared moves and document their timing, costs and counters.
-- [ ] Define visible cues, reaction delay and the rules for simultaneous actions.
+- [x] Record the [shared moves and proposed combat values](COMBAT_DESIGN.md).
+- [x] Agree on stun, movement, stamina recovery, directional hits, knockback and simultaneous hits.
+- [x] Define visible cues, perception limits, reaction delay, decision frequency and prediction rules.
 
-**Ready when** each proposed tactic has a plausible use and a counter, and both fighters have the same capabilities.
+**Design complete.** Phase 1 implements the shared rules and tests combat outcomes.
 
 ## 1. Shared combat and reliable outcomes
 
 - [ ] Apply shared movement, attack and defense rules to both fighters.
+- [ ] Show both stamina bars and temporary action cues.
 - [ ] Give each committed attack an ID and report hit, block, dodge or miss with actual damage.
 - [ ] Test range boundaries, facing, cooldowns, interrupted actions and defeat.
 - [ ] Verify restart clears pending actions and events.

@@ -26,18 +26,14 @@ Health, defeat and [round restart](../src/main.ts) already work. Structured outc
 
 ## Proposed first playable experiment
 
-**The move set is open.** Start by testing approach, wait, a basic strike, block and dodge for both fighters. Give the strike a visible wind-up. Allow the NPC to vary when it starts a strike while respecting the same commitment rules as the player.
-
-Test whether the player tends to dodge early when the NPC approaches. If so, waiting briefly before striking might outperform striking immediately. If the player waits for the wind-up, delaying the start may provide no advantage. Both results are useful. If holding block dominates every option, test a guard break or heavy attack next. Retreat is another candidate for testing distance control.
-
-For each move, define legal states, range, visible cues, startup, active time, recovery, cooldown, interruption rules, outcomes and counterplay. Tune shared values through playtests.
+Use the [shared combat rules](COMBAT_DESIGN.md). Compare immediate and delayed light attacks against players who dodge on approach and players who wait for the wind-up. Measure whether delaying the strike improves net damage against either response.
 
 ## Proposed decision loop
 
 | Component | Responsibility |
 | --- | --- |
 | Combat resolution | Apply the same rules to both fighters and emit one result per resolved strike. |
-| Perception | Build a timestamped snapshot of visible positions, movement, health and action cues. |
+| Perception | Build a timestamped snapshot of visible positions, movement, health, stamina and action cues. |
 | Player model | Estimate how often the player acts and how they respond to specific cues. |
 | Utility AI | Filter illegal choices, score legal options and select a tactic. |
 | State machine | Execute movement, wind-up, strike, defense, recovery and defeat. Enforce commitments each frame. |
@@ -48,9 +44,11 @@ Keep scoring and learning independent of Babylon.js. The game loop supplies time
 
 ### Fair perception
 
-Use delayed observations of the opponent. Never read keyboard input, queued commands, hidden cooldowns or future events. Use the NPC's own current state to enforce action legality. Expose a defense cue to the AI only when a human opponent can see an equivalent cue. A debug display must never feed privileged data back into decisions.
-
-Measure delay in elapsed time. Test several values against the shared attack wind-up. A committed attack cannot be canceled simply because a newer observation arrived.
+- Observe position, distance, movement direction and speed, health, stamina, [visible action cues](COMBAT_DESIGN.md) and past combat events.
+- Exclude inputs, queued commands, hidden cooldowns, exact remaining wind-up time, future actions and privileged debug data.
+- Delay opponent observations by **200–300 ms**. Reconsider tactics every **100 ms** using elapsed game time. A cue becomes usable on the first decision tick after its delay expires.
+- Check legality against the NPC’s current state. Decisions cannot cancel committed actions.
+- Predict from observed behavior and memory only. For example, the NPC may block in anticipation of a familiar approach-and-strike pattern.
 
 ### Events and attribution
 
@@ -106,6 +104,6 @@ Compare fixed rules, utility alone and adaptive utility under identical combat r
 
 ## Open decisions
 
-- Which moves and timings create useful counterplay in the first version?
+- Which timing adjustments improve counterplay in testing?
 - Should automated opponents or simulated training be added after manual trials?
 - Would sequence recognition or contextual bandits address a measured limitation? Revisit reinforcement learning only if a concrete experiment warrants it.
