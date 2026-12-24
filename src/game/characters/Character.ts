@@ -1,4 +1,10 @@
-import { attacks, stepMs, type Strike, type Intent, type Outcome } from "../Combat.ts";
+import {
+  attacks,
+  stepMs,
+  type Strike,
+  type Intent,
+  type Outcome,
+} from "../Combat.ts";
 import { Color3, Mesh, Vector3 } from "@babylonjs/core";
 import type { Arena } from "../Arena";
 
@@ -47,7 +53,9 @@ export abstract class Character {
   private dodgeDirection = Vector3.Zero();
   private blocking = false;
 
-  get stunned() { return this.stun > 0; }
+  get stunned() {
+    return this.stun > 0;
+  }
 
   private get phase() {
     if (!this.strike) return;
@@ -69,10 +77,19 @@ export abstract class Character {
   }
 
   updateOutline() {
-    const color = this.flash ? "#ff2222" : this.stunned ? "#999999"
-      : this.dodge > 300 ? "#00ffff" : this.blocking ? "#3388ff"
-      : this.phase === "Active" ? "#ffffff"
-      : this.phase === "Wind-up" && this.strike ? attacks[this.strike.attack].color : "";
+    const color = this.flash
+      ? "#ff2222"
+      : this.stunned
+        ? "#999999"
+        : this.dodge > 300
+          ? "#00ffff"
+          : this.blocking
+            ? "#3388ff"
+            : this.phase === "Active"
+              ? "#ffffff"
+              : this.phase === "Wind-up" && this.strike
+                ? attacks[this.strike.attack].color
+                : "";
     this.mesh.renderOutline = !!color;
     if (color) this.mesh.outlineColor = Color3.FromHexString(color);
   }
@@ -82,7 +99,12 @@ export abstract class Character {
     this.regenDelay = 1000;
   }
 
-  advance(input: Intent, opponent: Vector3, bounds: MovementBounds, allocate: () => number) {
+  advance(
+    input: Intent,
+    opponent: Vector3,
+    bounds: MovementBounds,
+    allocate: () => number,
+  ) {
     this.flash = Math.max(0, this.flash - stepMs);
     this.blocking = false;
     const direction = input.direction ?? Vector3.Zero();
@@ -95,12 +117,26 @@ export abstract class Character {
         this.blocking = true;
       } else if (input.attack && this.stamina >= attacks[input.attack].cost) {
         this.spend(attacks[input.attack].cost);
-        this.strike = { id: allocate(), attack: input.attack, elapsed: 0, resolved: false };
+        this.strike = {
+          id: allocate(),
+          attack: input.attack,
+          elapsed: 0,
+          resolved: false,
+        };
       }
     }
 
-    if (!this.regenDelay && !this.stunned && !this.strike && !this.dodge && !this.blocking) {
-      this.stamina = Math.min(100, Math.round(this.stamina * 100 + 18 * stepMs / 10) / 100);
+    if (
+      !this.regenDelay &&
+      !this.stunned &&
+      !this.strike &&
+      !this.dodge &&
+      !this.blocking
+    ) {
+      this.stamina = Math.min(
+        100,
+        Math.round(this.stamina * 100 + (18 * stepMs) / 10) / 100,
+      );
     }
     this.regenDelay = Math.max(0, this.regenDelay - stepMs);
     if (this.stunned) {
@@ -109,19 +145,21 @@ export abstract class Character {
     }
     let movement = Vector3.Zero();
     if (this.dodge > 300) {
-      movement = this.dodgeDirection.scale(2.5 * stepMs / 250);
+      movement = this.dodgeDirection.scale((2.5 * stepMs) / 250);
     } else if (this.phase !== "Active") {
       const offset = opponent.subtract(this.position);
       const yaw = Math.atan2(offset.x, offset.z);
       const delta = yaw - this.mesh.rotation.y;
       const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
-      const limit = Math.PI * stepMs / 1000;
-      this.mesh.rotation.y = this.strike || this.dodge
-        ? this.mesh.rotation.y + Math.max(-limit, Math.min(limit, turn)) : yaw;
+      const limit = (Math.PI * stepMs) / 1000;
+      this.mesh.rotation.y =
+        this.strike || this.dodge
+          ? this.mesh.rotation.y + Math.max(-limit, Math.min(limit, turn))
+          : yaw;
       if (!this.dodge && (!this.strike || this.phase === "Wind-up")) {
         const speed = this.blocking ? this.blockSpeed : this.walkSpeed;
         const factor = this.strike ? attacks[this.strike.attack].speed : 1;
-        movement = direction.scale(speed * factor * stepMs / 1000);
+        movement = direction.scale((speed * factor * stepMs) / 1000);
       }
     }
     this.dodge = Math.max(0, this.dodge - stepMs);
@@ -138,14 +176,22 @@ export abstract class Character {
   private faces(target: Vector3, arc: number) {
     const offset = target.subtract(this.position).normalize();
     const yaw = this.mesh.rotation.y;
-    return Math.sin(yaw) * offset.x + Math.cos(yaw) * offset.z >=
-      Math.cos(arc * Math.PI / 360) - 1e-9;
+    return (
+      Math.sin(yaw) * offset.x + Math.cos(yaw) * offset.z >=
+      Math.cos((arc * Math.PI) / 360) - 1e-9
+    );
   }
 
   private outcome(result: Outcome["result"]): Outcome {
     const strike = this.strike!;
     strike.resolved = true;
-    return { id: strike.id, attack: strike.attack, actor: this.mesh.name, result, damage: 0 };
+    return {
+      id: strike.id,
+      attack: strike.attack,
+      actor: this.mesh.name,
+      result,
+      damage: 0,
+    };
   }
 
   contact(target: Character) {
@@ -153,15 +199,22 @@ export abstract class Character {
     if (this.phase === "Recovery") return this.outcome("miss");
     if (this.phase !== "Active") return;
     const move = attacks[this.strike.attack];
-    if (Vector3.Distance(this.position, target.position) > move.reach + 1e-9 ||
-        !this.faces(target.position, move.arc)) return;
+    if (
+      Vector3.Distance(this.position, target.position) > move.reach + 1e-9 ||
+      !this.faces(target.position, move.arc)
+    )
+      return;
     if (target.dodge > 300) return this.outcome("dodge");
-    return this.outcome(target.blocking && target.faces(this.position, 120) ? "block" : "hit");
+    return this.outcome(
+      target.blocking && target.faces(this.position, 120) ? "block" : "hit",
+    );
   }
 
   cancelStrike() {
-    const event = this.strike && !this.strike.resolved
-      ? { ...this.outcome("miss"), interrupted: true } : undefined;
+    const event =
+      this.strike && !this.strike.resolved
+        ? { ...this.outcome("miss"), interrupted: true }
+        : undefined;
     this.strike = undefined;
     return event;
   }

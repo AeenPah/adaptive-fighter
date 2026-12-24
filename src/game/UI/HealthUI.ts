@@ -66,7 +66,11 @@ export class HealthUI {
     const fill = new Rectangle(`${name}Fill`);
     fill.width = "100%";
     fill.height = "100%";
-    fill.background = stamina ? "#ffcc44" : name === "Player" ? "#22c55e" : "#ef4444";
+    fill.background = stamina
+      ? "#ffcc44"
+      : name === "Player"
+        ? "#22c55e"
+        : "#ef4444";
     fill.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
     fill.thickness = 0;
 
@@ -82,7 +86,12 @@ export class HealthUI {
     return fill;
   }
 
-  update(player: Character, npc: Character, playerAction: string, npcAction: string) {
+  update(
+    player: Character,
+    npc: Character,
+    playerAction: string,
+    npcAction: string,
+  ) {
     this.playerStamina.width = `${player.stamina}%`;
     this.npcStamina.width = `${npc.stamina}%`;
     this.playerBar.width = `${player.health}%`;

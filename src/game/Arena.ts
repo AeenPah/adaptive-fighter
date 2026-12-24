@@ -48,10 +48,34 @@ export class Arena {
     const halfWidth = this.width / 2;
     const halfDepth = this.depth / 2;
     const walls = [
-      { name: "north", width: this.width, depth: this.wallThickness, x: 0, z: halfDepth },
-      { name: "south", width: this.width, depth: this.wallThickness, x: 0, z: -halfDepth },
-      { name: "east", width: this.wallThickness, depth: this.depth, x: halfWidth, z: 0 },
-      { name: "west", width: this.wallThickness, depth: this.depth, x: -halfWidth, z: 0 },
+      {
+        name: "north",
+        width: this.width,
+        depth: this.wallThickness,
+        x: 0,
+        z: halfDepth,
+      },
+      {
+        name: "south",
+        width: this.width,
+        depth: this.wallThickness,
+        x: 0,
+        z: -halfDepth,
+      },
+      {
+        name: "east",
+        width: this.wallThickness,
+        depth: this.depth,
+        x: halfWidth,
+        z: 0,
+      },
+      {
+        name: "west",
+        width: this.wallThickness,
+        depth: this.depth,
+        x: -halfWidth,
+        z: 0,
+      },
     ];
 
     walls.forEach((wall) => {

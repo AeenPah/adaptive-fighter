@@ -21,7 +21,9 @@ export class NPC extends Character {
     const direction = player.position.subtract(this.position);
     const remaining = direction.length() - this.chaseStopDistance;
     if (remaining <= 1e-8) return { attack: "Light" };
-    const step = this.walkSpeed * stepMs / 1000;
-    return { direction: direction.normalize().scale(Math.min(1, remaining / step)) };
+    const step = (this.walkSpeed * stepMs) / 1000;
+    return {
+      direction: direction.normalize().scale(Math.min(1, remaining / step)),
+    };
   }
 }
