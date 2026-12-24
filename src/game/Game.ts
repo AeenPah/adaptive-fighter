@@ -37,7 +37,7 @@ export class Game {
     const arena = new Arena(this.scene);
     arena.create();
 
-    const bounds = arena.getPlayerBounds();
+    const bounds = arena.getFighterBounds();
 
     /* ---------------------------- Movement controls --------------------------- */
     const inputMap: { [key: string]: boolean } = {};
@@ -100,7 +100,7 @@ export class Game {
         player.attack(npc);
       }
 
-      npc.pursueAndAttackPlayer(player, deltaTime);
+      npc.pursueAndAttackPlayer(player, deltaTime, bounds);
 
       healthUI.update(player, npc, player.action, npc.action);
       this.scene.render();

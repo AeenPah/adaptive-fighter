@@ -1,9 +1,8 @@
 import { MeshBuilder, type Scene } from "@babylonjs/core";
-import { Character } from "./Character";
+import { Character, type MovementBounds } from "./Character.ts";
 import type { Player } from "./Player";
 
 export class NPC extends Character {
-  private readonly chaseSpeed = 1.25;
   private readonly chaseStopDistance = 1.5;
   private readonly hitRange = 1.65;
   private readonly attackWindUp = 0.55;
@@ -34,7 +33,7 @@ export class NPC extends Character {
     return "Ready";
   }
 
-  pursueAndAttackPlayer(player: Player, deltaTime: number) {
+  pursueAndAttackPlayer(player: Player, deltaTime: number, bounds: MovementBounds) {
     if (!this.isAlive || !player.isAlive) return;
 
     this.attackCooldownRemaining = Math.max(0, this.attackCooldownRemaining - deltaTime);
@@ -55,8 +54,8 @@ export class NPC extends Character {
 
     if (distance > this.chaseStopDistance) {
       const distanceToStop = distance - this.chaseStopDistance;
-      const step = Math.min(this.chaseSpeed * deltaTime, distanceToStop);
-      this.position.addInPlace(direction.scale(step / distance));
+      const step = Math.min(this.walkSpeed * deltaTime, distanceToStop);
+      this.moveBy(direction.scale(step / distance), bounds, player.position);
       if (step < distanceToStop) return;
     }
 

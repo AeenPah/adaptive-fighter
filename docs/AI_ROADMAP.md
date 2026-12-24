@@ -18,7 +18,8 @@ For each feature, explain the concept and math, design the interface, implement 
 
 ## 1. Shared combat and reliable outcomes
 
-- [ ] Apply shared movement, attack and defense rules to both fighters.
+- [x] Share walking speed, arena bounds and opponent clearance. Four headless tests passed in `tests/movement.test.mjs`, covering speed, blocking slowdown, wall and fighter contact, pursuit, dodge, defeat and fresh fighter state.
+- [ ] Apply shared attack and defense rules, including action-specific movement and facing.
 - [ ] Show both stamina bars and temporary action cues.
 - [ ] Give each committed attack an ID and report hit, block, dodge or miss with actual damage.
 - [ ] Test range boundaries, facing, cooldowns, interrupted actions and defeat.

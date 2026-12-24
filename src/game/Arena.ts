@@ -86,7 +86,7 @@ export class Arena {
     return shadowGenerator;
   }
 
-  getPlayerBounds() {
+  getFighterBounds() {
     const margin = this.wallThickness / 2 + 0.5;
 
     return {

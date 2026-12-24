@@ -6,8 +6,7 @@ import {
   Vector3,
   type Scene,
 } from "@babylonjs/core";
-import type { Arena } from "../Arena";
-import { Character } from "./Character";
+import { Character, type MovementBounds } from "./Character.ts";
 
 export class Player extends Character {
   private readonly attackRange = 2;
@@ -17,11 +16,7 @@ export class Player extends Character {
   private readonly dodgeDuration = 0.25;
   private readonly dodgeCooldown = 1;
   private readonly dodgeSpeed = 11;
-  private readonly blockSpeedMultiplier = 0.5;
   private readonly blockDamageMultiplier = 0.3;
-  // Combined corner radii of the two 1-by-1 fighter meshes.
-  private readonly opponentClearance = Math.SQRT2;
-
   private attackCooldownRemaining = 0;
   private dodgeTimeRemaining = 0;
   private dodgeCooldownRemaining = 0;
@@ -49,7 +44,7 @@ export class Player extends Character {
     x: number,
     z: number,
     deltaTime: number,
-    bounds: ReturnType<Arena["getPlayerBounds"]>,
+    bounds: MovementBounds,
     camera: Camera,
     opponentPosition: Vector3,
     dodgePressed: boolean,
@@ -77,40 +72,11 @@ export class Player extends Character {
     const dodgeTime = Math.min(deltaTime, this.dodgeTimeRemaining);
     this.dodgeTimeRemaining -= dodgeTime;
 
-    const speed = this.isBlocking ? this.speed * this.blockSpeedMultiplier : this.speed;
+    const speed = this.isBlocking ? this.blockSpeed : this.walkSpeed;
     const displacement = this.isDodging
       ? this.dodgeDirection.scale(this.dodgeSpeed * dodgeTime)
       : direction.scale(speed * deltaTime);
-    const nextPosition = this.position.add(displacement);
-    nextPosition.x = Math.max(bounds.minX, Math.min(bounds.maxX, nextPosition.x));
-    nextPosition.z = Math.max(bounds.minZ, Math.min(bounds.maxZ, nextPosition.z));
-
-    this.position.copyFrom(this.stopAtOpponent(nextPosition, opponentPosition));
-  }
-
-  private stopAtOpponent(nextPosition: Vector3, opponentPosition: Vector3): Vector3 {
-    const movement = nextPosition.subtract(this.position);
-    const distance = movement.length();
-    if (distance === 0) return this.position;
-    movement.scaleInPlace(1 / distance);
-
-    const toOpponent = opponentPosition.subtract(this.position);
-    toOpponent.y = 0;
-    const distanceToClosestPoint = Vector3.Dot(toOpponent, movement);
-    const clearanceSquared = this.opponentClearance ** 2;
-    const distanceFromPathSquared =
-      toOpponent.lengthSquared() - distanceToClosestPoint ** 2;
-
-    if (distanceToClosestPoint > 0 && distanceFromPathSquared < clearanceSquared) {
-      // Stop where the movement path first meets the opponent's collision circle.
-      const contactDistance =
-        distanceToClosestPoint - Math.sqrt(clearanceSquared - distanceFromPathSquared);
-      if (contactDistance < distance) {
-        return this.position.add(movement.scale(Math.max(0, contactDistance)));
-      }
-    }
-
-    return nextPosition;
+    this.moveBy(displacement, bounds, opponentPosition);
   }
 
   updateCombatCooldowns(deltaTime: number) {

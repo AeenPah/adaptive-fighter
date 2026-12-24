@@ -2,7 +2,7 @@
 
 Adaptive Fighter is a browser-based 3D melee game and a personal project for learning how game AI works. The goal is a fair opponent that plays to win, recognizes player habits and adapts across rounds in the same session.
 
-**Current status** — A complete round is playable against a fixed pursuit-and-attack NPC. Phase 0 design is complete. Phase 1 starts with shared combat rules and outcome tracking. Timing and counterplay still need playtesting.
+**Current status** — A complete round is playable against a fixed pursuit-and-attack NPC. Phase 0 design is complete. Phase 1 is underway. Walking speed, arena bounds and fighter clearance are shared. Shared attacks, defenses and outcome tracking remain open. Timing and counterplay still need playtesting.
 
 ## Where to start
 
@@ -21,6 +21,7 @@ The project uses TypeScript, Babylon.js Core and GUI, and Vite. Run these comman
 | --- | --- |
 | `npm ci` | Install dependencies from the lockfile on a fresh checkout |
 | `npm run dev` | Start the development server |
+| `node tests/movement.test.mjs` | Run headless movement tests with Node 26 |
 | `npm run build` | Run TypeScript checks and build for production |
 | `npm run preview` | Serve the production build locally |
 
@@ -35,7 +36,7 @@ Start a round with Quick Start. The third-person camera follows the player, who 
 | Hold F | Block frontal attacks for reduced damage and move more slowly |
 | Shift while moving | Dodge in the movement direction |
 
-The player strikes immediately and cannot attack while blocking or dodging. The NPC approaches, winds up and checks range again when the strike lands. It cannot block or dodge. The fighters also differ in speed, reach, damage and timing. These differences affect win rates, so establish shared combat rules before comparing AI strategies.
+The player strikes immediately and cannot attack while blocking or dodging. The NPC approaches, winds up and checks range again when the strike lands. It cannot block or dodge. Both fighters walk at 4 units/s. The player moves at 2 units/s while blocking. Reach, damage and timing still differ. These differences affect win rates, so establish shared combat rules before comparing AI strategies.
 
 The HUD shows health and current actions. A keyboard guide appears below the arena view. Defeat stops the round and opens a result dialog with a restart button.
 
@@ -45,9 +46,9 @@ The HUD shows health and current actions. A keyboard guide appears below the are
 | --- | --- |
 | [main.ts](src/main.ts) | Start and restart rounds, dispose of the previous game and show results |
 | [Game.ts](src/game/Game.ts) | Set up the engine, scene, camera and input. Coordinate fighter updates, UI, rendering and defeat detection. |
-| [Arena.ts](src/game/Arena.ts) | Build the arena and provide player movement bounds |
-| [Character.ts](src/game/characters/Character.ts) | Share mesh access, position, facing, health and damage handling |
-| [Player.ts](src/game/characters/Player.ts) | Handle movement, opponent clearance, attacks, directional blocking and dodging |
+| [Arena.ts](src/game/Arena.ts) | Build the arena and provide fighter movement bounds |
+| [Character.ts](src/game/characters/Character.ts) | Share mesh access, movement speeds, bounds, opponent clearance, facing, health and damage handling |
+| [Player.ts](src/game/characters/Player.ts) | Handle camera-relative input, attacks, directional blocking and dodging |
 | [NPC.ts](src/game/characters/NPC.ts) | Handle pursuit, attack preparation, range checks and cooldowns |
 | [HealthUI.ts](src/game/UI/HealthUI.ts) | Display fighter health and actions |
 
