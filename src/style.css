@@ -78,3 +78,22 @@ html, body {
   inset: 50% auto auto 50%;
   transform: translate(-50%, -50%);
 }
+
+#npc-dashboard {
+  position: fixed;
+  top: 104px;
+  left: 16px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid #ffffff30;
+  border-radius: 8px;
+  background: #10141de8;
+  color: #e2edf9;
+  font: 13px/1.6 monospace;
+  pointer-events: none;
+}
+
+#npc-dashboard::first-line {
+  color: #70ebcc;
+  font-weight: bold;
+}

@@ -61,7 +61,7 @@ Use colored outlines to preserve fighter colors.
 
 ## Phase 1 implementation choices
 
-The simulation advances in 10 ms steps. Limited tracking turns at up to 180°/s. A blocked guard break deals 0.8 damage and applies guard-break stun. The NPC currently requests only light attacks.
+The simulation advances in 10 ms steps. Limited tracking turns at up to 180°/s. A blocked guard break deals 0.8 damage and applies guard-break stun. The NPC chooses from the shared moves using [fixed rules](AI_DESIGN.md#phase-2-behavior).
 
 Each round owns its attack IDs and outcome list. A strike resolves once on first contact or misses at the end of its active window. Contact during dodge invulnerability counts as a dodge. Moving clear for the whole window counts as a miss. An unresolved strike cut short by stun or round end records a miss with the interrupted flag. Damage is capped at remaining health.
 

@@ -2,7 +2,7 @@
 
 Adaptive Fighter is a browser-based 3D melee game and a personal project for learning how game AI works. The goal is a fair opponent that plays to win, recognizes player habits and adapts across rounds in the same session.
 
-**Current status** — A complete round is playable against a fixed pursuit-and-attack NPC. Phase 1 shared combat and outcome tracking are implemented. Timing and counterplay still need playtesting.
+**Current status** — Phase 2 is implemented. The NPC uses fixed rules with delayed perception. Utility scoring and learning are still planned. Timing and counterplay still need playtesting.
 
 ## Where to start
 
@@ -34,9 +34,10 @@ Start a round with Quick Start. The third-person camera follows the player, who 
 | WASD or arrow keys | Move relative to the camera |
 | Space / E / R | Light / heavy / guard break. Hold to repeat when ready. |
 | Hold F | Block frontal attacks for reduced damage and move more slowly |
+| V | Toggle the NPC dashboard |
 | Shift while moving | Dodge in the movement direction |
 
-Both fighters use the [shared combat rules](docs/COMBAT_DESIGN.md). The fixed NPC pursues and chooses light attacks only. Attacking commits stamina even if the strike misses. A double knockout ends in a draw.
+Both fighters use the [shared combat rules](docs/COMBAT_DESIGN.md). The NPC can approach, retreat, strafe, wait, block, dodge and use all three strikes. Attacking commits stamina even if the strike misses. A double knockout ends in a draw.
 
 The HUD shows health, gold stamina bars and current actions. Colored outlines signal combat phases. A keyboard guide appears below the arena view. Defeat stops the round and opens a result dialog with a restart button.
 
@@ -50,7 +51,8 @@ The HUD shows health, gold stamina bars and current actions. Colored outlines si
 | [Combat.ts](src/game/Combat.ts) | Define moves, resolve simultaneous movement and strikes, and collect round outcomes |
 | [Character.ts](src/game/characters/Character.ts) | Execute shared actions, track timers and resources, check contact and apply damage |
 | [Player.ts](src/game/characters/Player.ts) | Convert camera-relative input into movement direction |
-| [NPC.ts](src/game/characters/NPC.ts) | Choose pursuit or a light attack |
+| [NPC.ts](src/game/characters/NPC.ts) | Sample visible cues and execute the chosen tactic |
+| [FixedPolicy.ts](src/game/ai/FixedPolicy.ts) | Delay observations and choose tactics every 100 ms when free |
 | [HealthUI.ts](src/game/UI/HealthUI.ts) | Display health, stamina and actions |
 
 Two details matter when extending the game.

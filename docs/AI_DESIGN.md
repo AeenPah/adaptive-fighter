@@ -20,7 +20,15 @@ Build an opponent that tries to win, recognizes how the player fights and change
 
 ## Starting point
 
-[Game.ts](../src/game/Game.ts) feeds both fighters’ inputs into [Combat.ts](../src/game/Combat.ts). The fixed NPC pursues and requests light attacks. Both fighters share the same moves and timing. Delayed perception, player modeling, utility scoring, learning and the AI dashboard remain planned.
+[Game.ts](../src/game/Game.ts) feeds both fighters’ inputs into [Combat.ts](../src/game/Combat.ts). The NPC uses [fixed rules](../src/game/ai/FixedPolicy.ts) with the same combat commitments as the player. Utility scoring, player modeling and learning remain planned.
+
+### Phase 2 behavior
+
+Every 10 ms the NPC samples visible player state, movement and the five most recent outcomes. A 250 ms queue delays those observations. On each 100 ms decision tick, a free NPC compares its current position and stamina with the delayed player snapshot. A cue first sampled at 110 ms becomes eligible at 360 ms and can influence the 400 ms decision. The shared automatic facing mechanic continues during the delay.
+
+Nearby wind-ups prompt a block or backward dodge. Low stamina prompts retreat or waiting. The NPC strafes against a dodge, closes to 1.5 units, breaks a visible guard and attempts a heavy against recovery or stun when affordable. Otherwise it uses a light attack. The combat state prevents new choices during committed actions, stun and defeat.
+
+Press V to see current execution, the age and contents of the last sample used for a choice, and recent observed strikes. The sample ages during commitments. Restart creates a fresh queue and dashboard.
 
 ## Proposed first playable experiment
 

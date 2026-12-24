@@ -29,12 +29,12 @@ For each feature, explain the concept and math, design the interface, implement 
 
 ## 2. Perception and execution
 
-- [ ] Separate NPC decisions from movement and combat execution.
-- [ ] Implement legal state transitions and action commitment.
-- [ ] Supply delayed observations of visible cues.
-- [ ] Add a toggleable dashboard showing state, observation age and recent events.
+- [x] Separate NPC decisions from movement and combat execution.
+- [x] Implement legal state transitions and action commitment.
+- [x] Supply delayed observations of visible cues.
+- [x] Add a toggleable dashboard showing state, observation age and recent events.
 
-**Ready when** the NPC can execute each legal move, cannot act during locked recovery or defeat, and cannot react to a new cue before the configured delay.
+**Verification.** All 19 tests passed with `node tests/movement.test.mjs`. Cue and event responses waited for the first eligible decision at 200, 250 and 300 ms delays. Tests covered all tactic choices, blocking a light, dodging a heavy, guard break through recovery, a follow-up heavy, defeat and fresh perception on restart. The production build passed. Chromium showed state, sample age and recent damage, then hid the dashboard on the second V press.
 
 ## 3. Utility baseline
 

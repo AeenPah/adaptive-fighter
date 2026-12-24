@@ -1,5 +1,6 @@
 import {
   attacks,
+  dodgeCost,
   stepMs,
   type Strike,
   type Intent,
@@ -52,6 +53,10 @@ export abstract class Character {
   private dodge = 0;
   private dodgeDirection = Vector3.Zero();
   private blocking = false;
+
+  get canAct() {
+    return this.isAlive && !this.stunned && !this.dodge && !this.strike;
+  }
 
   get stunned() {
     return this.stun > 0;
@@ -108,11 +113,15 @@ export abstract class Character {
     this.flash = Math.max(0, this.flash - stepMs);
     this.blocking = false;
     const direction = input.direction ?? Vector3.Zero();
-    if (!this.stunned && !this.dodge && !this.strike) {
-      if (input.dodge && direction.lengthSquared() && this.stamina >= 22) {
+    if (this.canAct) {
+      if (
+        input.dodge &&
+        direction.lengthSquared() &&
+        this.stamina >= dodgeCost
+      ) {
         this.dodge = 550;
         this.dodgeDirection = direction.normalizeToNew();
-        this.spend(22);
+        this.spend(dodgeCost);
       } else if (input.block) {
         this.blocking = true;
       } else if (input.attack && this.stamina >= attacks[input.attack].cost) {

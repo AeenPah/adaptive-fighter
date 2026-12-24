@@ -1,3 +1,4 @@
+import { FixedPolicy, choose } from "../src/game/ai/FixedPolicy.ts";
 import { Combat, attacks, stepMs } from "../src/game/Combat.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -17,7 +18,7 @@ function round(t) {
   const combat = new Combat();
   function tick(ms, first = {}, second = {}) {
     for (let i = 0; i < ms; i += stepMs) {
-      combat.step(player, npc, first, second === "auto" ? npc.intent(player) : second, bounds);
+      combat.step(player, npc, first, second === "auto" ? npc.intent(player, combat.outcomes) : second, bounds);
     }
   }
   return { player, npc, tick, events: combat.outcomes };
@@ -34,7 +35,7 @@ test("both fighters walk at 4 units/s and blocking halves speed", t => {
 
 test("pursuit stops at melee distance and dodge cannot cross the NPC", t => {
   const { player, npc, tick, events } = round(t);
-  tick(800, {}, "auto");
+  tick(1200, {}, "auto");
   assert.ok(Math.abs(npc.position.x - player.position.x - 1.5) < 1e-8);
   assert.equal(npc.action, "Light Wind-up");
   tick(250, { direction: Vector3.Right(), dodge: true }, "auto");
@@ -194,4 +195,72 @@ test("either fighter can block and display the same cues", t => {
     assert.equal(events[0].damage, 1.6);
     assert.equal(target.stamina, 88);
   }
+});
+
+test("visible cues and events wait for both the delay and the decision tick", () => {
+  for (const delay of [200, 250, 300]) {
+    const policy = new FixedPolicy(delay);
+    const player = { x: 4, z: 0, health: 100, stamina: 100, action: "Ready" };
+    const self = { x: 0, z: 0, stamina: 100, free: true };
+    const events = [];
+    for (let time = 0; time <= 410; time += stepMs) {
+      if (time === 410) {
+        player.x = 1.5;
+        player.action = "Heavy Wind-up";
+        events.push({ id: 1 });
+      }
+      policy.update(player, self, events);
+    }
+    const due = Math.ceil((410 + delay) / 100) * 100;
+    while (policy.time < due) policy.update(player, self, events);
+    assert.equal(policy.tactic, "Approach");
+    assert.equal(policy.seen.events.length, 0);
+    assert.equal(policy.seen.x, 4);
+    policy.update(player, self, events);
+    assert.equal(policy.tactic, "Dodge");
+    assert.equal(policy.seen.time, due - delay);
+    assert.equal(policy.seen.events.length, 1);
+  }
+});
+
+test("fixed rules cover all tactics and respect stamina costs", () => {
+  for (const [action, distance, stamina, expected] of [
+    ["Ready", 4, 100, "Approach"], ["Ready", 1.5, 100, "Light"],
+    ["Heavy Recovery", 1.5, 28, "Heavy"], ["Stunned", 1.5, 27, "Light"],
+    ["Blocking", 1.5, 20, "Guard break"], ["Blocking", 1.5, 19, "Retreat"],
+    ["Heavy Wind-up", 2, 22, "Dodge"], ["Heavy Wind-up", 2, 21, "Block"],
+    ["Light Wind-up", 2, 100, "Block"], ["Dodging", 2, 100, "Strafe"],
+    ["Ready", 1.5, 11, "Retreat"], ["Ready", 4, 11, "Wait"],
+  ]) assert.equal(choose({ action }, distance, stamina), expected);
+});
+
+test("NPC reacts to real wind-ups with block and dodge", t => {
+  for (const attack of ["Light", "Heavy"]) {
+    const { npc, tick, events } = round(t);
+    npc.position.x = -0.5;
+    tick(300, { attack }, "auto");
+    assert.equal(npc.action, "Ready");
+    tick(10, {}, "auto");
+    assert.equal(npc.action, attack === "Heavy" ? "Dodging" : "Blocking");
+    tick(600, {}, "auto");
+    assert.equal(events[0].result, attack === "Heavy" ? "miss" : "block");
+  }
+});
+
+test("guard break commits through recovery, then heavy punishes stun", t => {
+  const { player, npc, tick, events } = round(t);
+  npc.position.x = -0.5;
+  tick(800, { block: true }, "auto");
+  assert.equal(events[0].attack, "Guard break");
+  assert.equal(player.action, "Stunned");
+  tick(690, {}, "auto");
+  assert.equal(npc.action, "Guard break Recovery");
+  assert.equal(npc.canAct, false);
+  assert.equal(npc.stamina, 80);
+  tick(20, {}, "auto");
+  assert.equal(npc.action, "Heavy Wind-up");
+  npc.currentHealth = 0;
+  assert.deepEqual(npc.intent(player), {});
+  assert.equal(npc.canAct, false);
+  assert.equal(round(t).npc.policy.seen, undefined);
 });

@@ -1,10 +1,12 @@
-import { stepMs, type Intent } from "../Combat.ts";
-import { MeshBuilder, type Scene } from "@babylonjs/core";
+import { FixedPolicy } from "../ai/FixedPolicy.ts";
+import { stepMs, type Intent, type Outcome } from "../Combat.ts";
+import { Vector3, MeshBuilder, type Scene } from "@babylonjs/core";
 import { Character } from "./Character.ts";
 import type { Player } from "./Player";
 
 export class NPC extends Character {
-  private readonly chaseStopDistance = 1.5;
+  readonly policy = new FixedPolicy();
+
   constructor(scene: Scene) {
     const mesh = MeshBuilder.CreateBox(
       "npc",
@@ -17,13 +19,55 @@ export class NPC extends Character {
     super(mesh);
   }
 
-  intent(player: Player): Intent {
-    const direction = player.position.subtract(this.position);
-    const remaining = direction.length() - this.chaseStopDistance;
-    if (remaining <= 1e-8) return { attack: "Light" };
-    const step = (this.walkSpeed * stepMs) / 1000;
-    return {
-      direction: direction.normalize().scale(Math.min(1, remaining / step)),
-    };
+  intent(player: Player, events: readonly Outcome[] = []): Intent {
+    if (!this.isAlive || !player.isAlive) return {};
+    this.policy.update(
+      {
+        x: player.position.x,
+        z: player.position.z,
+        action: player.action,
+        health: player.health,
+        stamina: player.stamina,
+      },
+      {
+        x: this.position.x,
+        z: this.position.z,
+        stamina: this.stamina,
+        free: this.canAct,
+      },
+      events,
+    );
+
+    const { seen, tactic } = this.policy;
+    if (!seen || !this.canAct) return {};
+    const direction = new Vector3(
+      seen.x - this.position.x,
+      0,
+      seen.z - this.position.z,
+    );
+    const distance = direction.length();
+    direction.normalize();
+    switch (tactic) {
+      case "Wait":
+        return {};
+      case "Block":
+        return { block: true };
+      case "Dodge":
+        return { dodge: true, direction: direction.negate() };
+      case "Retreat":
+        return { direction: direction.negate() };
+      case "Strafe":
+        return { direction: new Vector3(-direction.z, 0, direction.x) };
+      case "Approach": {
+        const step = (this.walkSpeed * stepMs) / 1000;
+        return {
+          direction: direction.scale(
+            Math.max(0, Math.min(1, (distance - 1.5) / step)),
+          ),
+        };
+      }
+      default:
+        return { attack: tactic };
+    }
   }
 }

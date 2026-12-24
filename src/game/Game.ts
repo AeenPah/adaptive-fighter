@@ -43,6 +43,10 @@ export class Game {
     /* ---------------------------- Movement controls --------------------------- */
     const inputMap: { [key: string]: boolean } = {};
     const combat = new Combat();
+    const dashboard = document.createElement("pre");
+    dashboard.id = "npc-dashboard";
+    dashboard.hidden = true;
+    document.body.append(dashboard);
     let elapsed = 0;
     let dodgePressed = false;
 
@@ -51,6 +55,8 @@ export class Game {
 
       if (kbInfo.type === KeyboardEventTypes.KEYDOWN) {
         inputMap[key] = true;
+        if (key === "v" && !kbInfo.event.repeat)
+          dashboard.hidden = !dashboard.hidden;
         if (key === "shift" && !kbInfo.event.repeat) dodgePressed = true;
       } else if (kbInfo.type === KeyboardEventTypes.KEYUP) {
         inputMap[key] = false;
@@ -68,6 +74,7 @@ export class Game {
 
     window.addEventListener("resize", resizeView);
     this.scene.onDisposeObservable.addOnce(() => {
+      dashboard.remove();
       window.removeEventListener("resize", resizeView);
     });
 
@@ -100,7 +107,7 @@ export class Game {
                   ? "Light"
                   : undefined,
           },
-          npc.intent(player),
+          npc.intent(player, combat.outcomes),
           bounds,
         );
         dodgePressed = false;
@@ -109,6 +116,38 @@ export class Game {
       player.updateOutline();
       npc.updateOutline();
 
+      if (!dashboard.hidden) {
+        const { seen, time, tactic } = npc.policy;
+        dashboard.textContent = [
+          "NPC  /  FIXED RULES",
+          "State   " + (npc.action === "Ready" ? tactic : npc.action),
+          seen
+            ? "Sample  " + (time - seen.time) + " ms old"
+            : "Waiting for first sample",
+          seen
+            ? "Player  " +
+              seen.action +
+              " · " +
+              seen.distance.toFixed(2) +
+              " units"
+            : "",
+          "",
+          "RECENT OBSERVED STRIKES",
+          ...(seen?.events ?? []).map(
+            (event) =>
+              "#" +
+              event.id +
+              " " +
+              event.actor +
+              " " +
+              event.attack +
+              " · " +
+              (event.interrupted ? "interrupted" : event.result) +
+              " · " +
+              event.damage,
+          ),
+        ].join("\n");
+      }
       healthUI.update(player, npc, player.action, npc.action);
       this.scene.render();
 

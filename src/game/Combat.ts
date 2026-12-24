@@ -2,6 +2,7 @@ import type { Vector3 } from "@babylonjs/core";
 import type { Character, MovementBounds } from "./characters/Character.ts";
 
 export const stepMs = 10;
+export const dodgeCost = 22;
 export const attacks = {
   Light: {
     damage: 8,
