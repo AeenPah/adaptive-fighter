@@ -1,3 +1,4 @@
+import { UtilityPolicy, rank } from "../src/game/ai/UtilityPolicy.ts";
 import { FixedPolicy, choose } from "../src/game/ai/FixedPolicy.ts";
 import { Combat, attacks, stepMs } from "../src/game/Combat.ts";
 import { test } from "node:test";
@@ -9,12 +10,12 @@ import { NPC } from "../src/game/characters/NPC.ts";
 const bounds = { minX: -5, maxX: 5, minZ: -5, maxZ: 5 };
 const camera = { getDirection: axis => axis.clone() };
 
-function round(t) {
+function round(t, policy = new FixedPolicy()) {
   const engine = new NullEngine();
   t.after(() => engine.dispose());
   const scene = new Scene(engine);
   const player = new Player(scene);
-  const npc = new NPC(scene);
+  const npc = new NPC(scene, policy);
   const combat = new Combat();
   function tick(ms, first = {}, second = {}) {
     for (let i = 0; i < ms; i += stepMs) {
@@ -201,7 +202,7 @@ test("visible cues and events wait for both the delay and the decision tick", ()
   for (const delay of [200, 250, 300]) {
     const policy = new FixedPolicy(delay);
     const player = { x: 4, z: 0, health: 100, stamina: 100, action: "Ready" };
-    const self = { x: 0, z: 0, stamina: 100, free: true };
+    const self = { x: 0, z: 0, stamina: 100, health: 100, free: true };
     const events = [];
     for (let time = 0; time <= 410; time += stepMs) {
       if (time === 410) {
@@ -263,4 +264,72 @@ test("guard break commits through recovery, then heavy punishes stun", t => {
   assert.deepEqual(npc.intent(player), {});
   assert.equal(npc.canAct, false);
   assert.equal(round(t).npc.policy.seen, undefined);
+});
+
+function context(action = "Ready", distance = 1.5, stamina = 100) {
+  return { seen: { action, health: 100 }, distance, stamina, health: 100 };
+}
+
+test("utility responds to cue, reach, finishing damage and risk", () => {
+  const policy = new UtilityPolicy(0);
+  for (const [cue, distance, expected] of [
+    ["Ready", 4, "Approach"], ["Ready", 1.5, "Light"],
+    ["Heavy Recovery", 1.5, "Heavy"], ["Blocking", 1.5, "Guard break"],
+    ["Heavy Wind-up", 2, "Dodge"], ["Light Wind-up", 1.5, "Block"],
+  ]) {
+    const input = context(cue, distance);
+    const decision = policy.decide(input);
+    assert.equal(decision.tactic, expected);
+    assert.deepEqual(policy.decide(input), decision);
+    assert.equal(decision.explored, false);
+  }
+  const input = context();
+  input.seen.health = 15;
+  assert.equal(policy.decide(input).tactic, "Heavy");
+  const score = () => rank(input).find(item => item.tactic === "Retreat").score;
+  const before = score();
+  input.health = 10;
+  assert.ok(score() > before);
+});
+
+test("utility filters unavailable moves before exploration", () => {
+  const policy = new UtilityPolicy(1, 42);
+  for (const stamina of [0, 11, 12, 19, 20, 21, 22, 27, 28]) {
+    for (const distance of [1.5, 1.61, 1.81, 2.11, 4]) {
+      const { scores, tactic } = policy.decide(context("Heavy Wind-up", distance, stamina));
+      assert.ok(scores.some(item => item.tactic === tactic));
+      for (const item of scores) {
+        const move = attacks[item.tactic];
+        if (move) assert.ok(move.cost <= stamina && move.reach >= distance);
+        if (item.tactic === "Dodge") assert.ok(stamina >= 22);
+      }
+    }
+  }
+});
+
+test("seeded exploration repeats and stays within the score window", () => {
+  function run() {
+    const policy = new UtilityPolicy(0.5, 123);
+    return Array.from({ length: 50 }, () => {
+      const { scores, tactic, explored } = policy.decide(context());
+      const chosen = scores.find(item => item.tactic === tactic);
+      assert.ok(chosen.score >= scores[0].score - 25);
+      assert.equal(explored, tactic !== scores[0].tactic);
+      return tactic;
+    });
+  }
+  const trace = run();
+  assert.deepEqual(trace, run());
+  assert.ok(new Set(trace).size > 1);
+});
+
+test("utility finishes a full round with learning and exploration disabled", t => {
+  const policy = new UtilityPolicy(0);
+  const { player, tick, events } = round(t, policy);
+  tick(300, {}, "auto");
+  assert.equal(policy.last, undefined);
+  tick(30000, {}, "auto");
+  assert.equal(player.action, "Defeated");
+  assert.equal(policy.explorationCount, 0);
+  assert.equal(events.reduce((sum, event) => sum + event.damage, 0), 100);
 });

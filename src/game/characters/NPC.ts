@@ -1,13 +1,14 @@
-import { FixedPolicy } from "../ai/FixedPolicy.ts";
+import type { DecisionLoop } from "../ai/DecisionLoop.ts";
+import { UtilityPolicy } from "../ai/UtilityPolicy.ts";
 import { stepMs, type Intent, type Outcome } from "../Combat.ts";
 import { Vector3, MeshBuilder, type Scene } from "@babylonjs/core";
 import { Character } from "./Character.ts";
 import type { Player } from "./Player";
 
 export class NPC extends Character {
-  readonly policy = new FixedPolicy();
+  readonly policy: DecisionLoop;
 
-  constructor(scene: Scene) {
+  constructor(scene: Scene, policy: DecisionLoop = new UtilityPolicy()) {
     const mesh = MeshBuilder.CreateBox(
       "npc",
       { height: 2, width: 1, depth: 1 },
@@ -17,6 +18,7 @@ export class NPC extends Character {
     mesh.position.set(2, 1, 0);
 
     super(mesh);
+    this.policy = policy;
   }
 
   intent(player: Player, events: readonly Outcome[] = []): Intent {
@@ -33,6 +35,7 @@ export class NPC extends Character {
         x: this.position.x,
         z: this.position.z,
         stamina: this.stamina,
+        health: this.health,
         free: this.canAct,
       },
       events,

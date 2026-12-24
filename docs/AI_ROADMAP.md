@@ -38,12 +38,12 @@ For each feature, explain the concept and math, design the interface, implement 
 
 ## 3. Utility baseline
 
-- [ ] Preserve a simple fixed policy using the shared combat rules.
-- [ ] Score legal choices from distance, visible cues, health and risk.
-- [ ] Implement configurable exploration with a reproducible test mode.
-- [ ] Show scores, selected action and reason on the dashboard.
+- [x] Preserve a simple fixed policy using the shared combat rules.
+- [x] Score legal choices from distance, visible cues, health and risk.
+- [x] Implement configurable exploration with a reproducible test mode.
+- [x] Show scores, selected action and reason on the dashboard.
 
-**Ready when** identical snapshots give reproducible choices with exploration disabled, unavailable actions never win and a full round runs with learning disabled.
+**Verification.** All 23 tests passed. Repeated snapshots with exploration disabled gave identical results. Seeded exploration repeated across 50 decisions, unavailable attacks and dodges were filtered, and the utility NPC completed a round against an idle player with learning and exploration disabled. The production build passed. Chromium displayed ranked scores, a marked exploration choice and its reason.
 
 ## 4. Player modeling and memory
 

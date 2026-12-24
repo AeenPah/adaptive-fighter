@@ -2,7 +2,7 @@
 
 Adaptive Fighter is a browser-based 3D melee game and a personal project for learning how game AI works. The goal is a fair opponent that plays to win, recognizes player habits and adapts across rounds in the same session.
 
-**Current status** — Phase 2 is implemented. The NPC uses fixed rules with delayed perception. Utility scoring and learning are still planned. Timing and counterplay still need playtesting.
+**Current status** — Phase 3 is implemented. The NPC scores tactics using delayed observations. Player modeling and learning remain planned. Timing and counterplay still need playtesting.
 
 ## Where to start
 
@@ -41,6 +41,18 @@ Both fighters use the [shared combat rules](docs/COMBAT_DESIGN.md). The NPC can 
 
 The HUD shows health, gold stamina bars and current actions. Colored outlines signal combat phases. A keyboard guide appears below the arena view. Defeat stops the round and opens a result dialog with a restart button.
 
+## NPC comparison
+
+Utility scoring is the default. Append a query string to the game URL before starting a round.
+
+| Query | Behavior |
+| --- | --- |
+| `?ai=fixed` | Use the Phase 2 rules |
+| `?explore=0` | Always choose the top score |
+| `?explore=0.05&seed=42` | Repeat exploration for identical inputs and timing. Restart resets the seed. |
+
+Press V to inspect the last decision, scores, reason and recent strikes. Exploration is labeled separately.
+
 ## Code map
 
 | File | Current responsibility |
@@ -52,7 +64,9 @@ The HUD shows health, gold stamina bars and current actions. Colored outlines si
 | [Character.ts](src/game/characters/Character.ts) | Execute shared actions, track timers and resources, check contact and apply damage |
 | [Player.ts](src/game/characters/Player.ts) | Convert camera-relative input into movement direction |
 | [NPC.ts](src/game/characters/NPC.ts) | Sample visible cues and execute the chosen tactic |
-| [FixedPolicy.ts](src/game/ai/FixedPolicy.ts) | Delay observations and choose tactics every 100 ms when free |
+| [DecisionLoop.ts](src/game/ai/DecisionLoop.ts) | Delay observations and request decisions every 100 ms when free |
+| [FixedPolicy.ts](src/game/ai/FixedPolicy.ts) | Provide the Phase 2 comparison rules |
+| [UtilityPolicy.ts](src/game/ai/UtilityPolicy.ts) | Filter moves, score tactics and sample alternatives |
 | [HealthUI.ts](src/game/UI/HealthUI.ts) | Display health, stamina and actions |
 
 Two details matter when extending the game.

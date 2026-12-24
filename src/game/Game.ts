@@ -1,3 +1,5 @@
+import { FixedPolicy } from "./ai/FixedPolicy";
+import { UtilityPolicy } from "./ai/UtilityPolicy";
 import { Combat, stepMs } from "./Combat";
 import {
   type AbstractMesh,
@@ -31,7 +33,12 @@ export class Game {
   start(onRoundEnd: (result: "win" | "loss" | "draw") => void) {
     const player = new Player(this.scene);
 
-    const npc = new NPC(this.scene);
+    const params = new URLSearchParams(window.location.search);
+    const policy = params.get("ai") === "fixed" ? new FixedPolicy() : new UtilityPolicy(
+      params.has("explore") ? Number(params.get("explore")) : undefined,
+      params.has("seed") ? Number(params.get("seed")) : undefined,
+    );
+    const npc = new NPC(this.scene, policy);
 
     const camera = this.createFollowCamera(player.target);
 
@@ -117,9 +124,9 @@ export class Game {
       npc.updateOutline();
 
       if (!dashboard.hidden) {
-        const { seen, time, tactic } = npc.policy;
+        const { seen, time, tactic, last } = npc.policy;
         dashboard.textContent = [
-          "NPC  /  FIXED RULES",
+          "NPC  /  " + policy.name.toUpperCase(),
           "State   " + (npc.action === "Ready" ? tactic : npc.action),
           seen
             ? "Sample  " + (time - seen.time) + " ms old"
@@ -132,6 +139,15 @@ export class Game {
               " units"
             : "",
           "",
+          ...(last ? [
+            (last.explored ? "Explored  " : "Selected  ") + last.tactic,
+            last.reason,
+            ...last.scores.map(item =>
+              (item.tactic === last.tactic ? "› " : "  ") +
+              item.tactic.padEnd(14) + item.score.toFixed(1)
+            ),
+            "",
+          ] : []),
           "RECENT OBSERVED STRIKES",
           ...(seen?.events ?? []).map(
             (event) =>

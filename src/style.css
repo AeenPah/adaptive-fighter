@@ -80,6 +80,8 @@ html, body {
 }
 
 #npc-dashboard {
+  max-height: calc(100vh - 210px);
+  overflow: auto;
   position: fixed;
   top: 104px;
   left: 16px;
@@ -90,7 +92,7 @@ html, body {
   background: #10141de8;
   color: #e2edf9;
   font: 13px/1.6 monospace;
-  pointer-events: none;
+  pointer-events: auto;
 }
 
 #npc-dashboard::first-line {

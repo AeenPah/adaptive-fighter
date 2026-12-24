@@ -20,7 +20,13 @@ Build an opponent that tries to win, recognizes how the player fights and change
 
 ## Starting point
 
-[Game.ts](../src/game/Game.ts) feeds both fighters’ inputs into [Combat.ts](../src/game/Combat.ts). The NPC uses [fixed rules](../src/game/ai/FixedPolicy.ts) with the same combat commitments as the player. Utility scoring, player modeling and learning remain planned.
+[Game.ts](../src/game/Game.ts) feeds both fighters’ inputs into [Combat.ts](../src/game/Combat.ts). The NPC defaults to [utility scoring](../src/game/ai/UtilityPolicy.ts). The [fixed rules](../src/game/ai/FixedPolicy.ts) remain available for comparison. Both policies use the same observation delay and combat commitments. Player modeling and learning remain planned.
+
+### Phase 3 utility baseline
+
+On each eligible decision, remove unaffordable attacks and dodges and strikes outside estimated reach. Rank candidates by designer points. Visible threats favor defense, openings favor heavy strikes, and low health increases the value of avoiding damage. For example, against a ready opponent at 1.5 units with full resources, light scores 68 and heavy scores 46. If the opponent has 15 health, the heavy gets a 36-point finishing bonus and wins with 82.
+
+The highest score wins ties by insertion order. When alternatives are within 25 points of the leader, the default 5% exploration chance samples uniformly from those alternatives. This keeps exploration close to plausible choices. Both numbers are provisional. The dashboard marks exploration, and the decision loop counts it per round. See [comparison settings](../PROJECT_CONTEXT.md#npc-comparison) for deterministic runs.
 
 ### Phase 2 behavior
 
