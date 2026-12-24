@@ -1,13 +1,7 @@
 import { stepMs, type Attack, type Outcome } from "../Combat.ts";
 
 export type Tactic =
-  | Attack
-  | "Approach"
-  | "Retreat"
-  | "Strafe"
-  | "Wait"
-  | "Block"
-  | "Dodge";
+  Attack | "Approach" | "Retreat" | "Strafe" | "Wait" | "Block" | "Dodge";
 type Position = { x: number; z: number };
 type Visible = Position & { health: number; stamina: number; action: string };
 export type Observation = Visible & {
@@ -85,7 +79,10 @@ export abstract class DecisionLoop {
     this.seen = this.available;
     const distance = Math.hypot(this.seen.x - self.x, this.seen.z - self.z);
     this.last = this.decide({
-      seen: this.seen, distance, stamina: self.stamina, health: self.health,
+      seen: this.seen,
+      distance,
+      stamina: self.stamina,
+      health: self.health,
     });
     this.tactic = this.last.tactic;
     if (this.last.explored) this.explorationCount++;

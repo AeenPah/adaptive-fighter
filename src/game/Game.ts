@@ -34,10 +34,13 @@ export class Game {
     const player = new Player(this.scene);
 
     const params = new URLSearchParams(window.location.search);
-    const policy = params.get("ai") === "fixed" ? new FixedPolicy() : new UtilityPolicy(
-      params.has("explore") ? Number(params.get("explore")) : undefined,
-      params.has("seed") ? Number(params.get("seed")) : undefined,
-    );
+    const policy =
+      params.get("ai") === "fixed"
+        ? new FixedPolicy()
+        : new UtilityPolicy(
+            params.has("explore") ? Number(params.get("explore")) : undefined,
+            params.has("seed") ? Number(params.get("seed")) : undefined,
+          );
     const npc = new NPC(this.scene, policy);
 
     const camera = this.createFollowCamera(player.target);
@@ -139,15 +142,19 @@ export class Game {
               " units"
             : "",
           "",
-          ...(last ? [
-            (last.explored ? "Explored  " : "Selected  ") + last.tactic,
-            last.reason,
-            ...last.scores.map(item =>
-              (item.tactic === last.tactic ? "› " : "  ") +
-              item.tactic.padEnd(14) + item.score.toFixed(1)
-            ),
-            "",
-          ] : []),
+          ...(last
+            ? [
+                (last.explored ? "Explored  " : "Selected  ") + last.tactic,
+                last.reason,
+                ...last.scores.map(
+                  (item) =>
+                    (item.tactic === last.tactic ? "› " : "  ") +
+                    item.tactic.padEnd(14) +
+                    item.score.toFixed(1),
+                ),
+                "",
+              ]
+            : []),
           "RECENT OBSERVED STRIKES",
           ...(seen?.events ?? []).map(
             (event) =>

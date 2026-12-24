@@ -1,5 +1,10 @@
 import { attacks, dodgeCost } from "../Combat.ts";
-import { DecisionLoop, type Context, type Observation, type Tactic } from "./DecisionLoop.ts";
+import {
+  DecisionLoop,
+  type Context,
+  type Observation,
+  type Tactic,
+} from "./DecisionLoop.ts";
 
 export function choose(
   seen: Observation,
