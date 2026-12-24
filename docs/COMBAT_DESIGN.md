@@ -1,6 +1,6 @@
 # Combat design · Version 1
 
-Planned tactical, Souls-like combat. Both fighters share the same abilities and rules. Target round length is 1–2 minutes between equally skilled opponents.
+Tactical, Souls-like combat. Both fighters share the same abilities and rules. Target round length is 1–2 minutes between equally skilled opponents.
 
 ## Agreed rules
 
@@ -58,6 +58,12 @@ Use colored outlines to preserve fighter colors.
 | Active strike | White flash |
 | Block / dodge / stun | Blue / cyan / gray |
 | Damage taken | Red flash |
+
+## Phase 1 implementation choices
+
+The simulation advances in 10 ms steps. Limited tracking turns at up to 180°/s. A blocked guard break deals 0.8 damage and applies guard-break stun. The NPC currently requests only light attacks.
+
+Each round owns its attack IDs and outcome list. A strike resolves once on first contact or misses at the end of its active window. Contact during dodge invulnerability counts as a dodge. Moving clear for the whole window counts as a miss. An unresolved strike cut short by stun or round end records a miss with the interrupted flag. Damage is capped at remaining health.
 
 ## Playtest checks
 

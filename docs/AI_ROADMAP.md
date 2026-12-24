@@ -19,13 +19,13 @@ For each feature, explain the concept and math, design the interface, implement 
 ## 1. Shared combat and reliable outcomes
 
 - [x] Share walking speed, arena bounds and opponent clearance. Four headless tests passed in `tests/movement.test.mjs`, covering speed, blocking slowdown, wall and fighter contact, pursuit, dodge, defeat and fresh fighter state.
-- [ ] Apply shared attack and defense rules, including action-specific movement and facing.
-- [ ] Show both stamina bars and temporary action cues.
-- [ ] Give each committed attack an ID and report hit, block, dodge or miss with actual damage.
-- [ ] Test range boundaries, facing, cooldowns, interrupted actions and defeat.
-- [ ] Verify restart clears pending actions and events.
+- [x] Apply shared attack and defense rules, including action-specific movement and facing.
+- [x] Show both stamina bars and temporary action cues.
+- [x] Give each committed attack an ID and report hit, block, dodge or miss with actual damage.
+- [x] Test range boundaries, facing, cooldowns, interrupted actions and defeat.
+- [x] Verify restart clears pending actions and events.
 
-**Ready when** swapping attacker and defender produces equivalent results under identical conditions, and each resolved strike emits exactly one outcome.
+**Verification.** All 15 headless tests passed. Swapping fighters preserved strike timing, damage, reach and block costs. Active windows produced one outcome per strike. Tests also covered simultaneous movement, lethal trades, restart during wind-up and reset of event IDs. Chromium completed Quick Start, defeat and restart. The production build passed. Combat balance still needs playtesting.
 
 ## 2. Perception and execution
 

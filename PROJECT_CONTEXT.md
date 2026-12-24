@@ -2,7 +2,7 @@
 
 Adaptive Fighter is a browser-based 3D melee game and a personal project for learning how game AI works. The goal is a fair opponent that plays to win, recognizes player habits and adapts across rounds in the same session.
 
-**Current status** — A complete round is playable against a fixed pursuit-and-attack NPC. Phase 0 design is complete. Phase 1 is underway. Walking speed, arena bounds and fighter clearance are shared. Shared attacks, defenses and outcome tracking remain open. Timing and counterplay still need playtesting.
+**Current status** — A complete round is playable against a fixed pursuit-and-attack NPC. Phase 1 shared combat and outcome tracking are implemented. Timing and counterplay still need playtesting.
 
 ## Where to start
 
@@ -21,7 +21,7 @@ The project uses TypeScript, Babylon.js Core and GUI, and Vite. Run these comman
 | --- | --- |
 | `npm ci` | Install dependencies from the lockfile on a fresh checkout |
 | `npm run dev` | Start the development server |
-| `node tests/movement.test.mjs` | Run headless movement tests with Node 26 |
+| `node tests/movement.test.mjs` | Run headless movement and combat tests with Node 26 |
 | `npm run build` | Run TypeScript checks and build for production |
 | `npm run preview` | Serve the production build locally |
 
@@ -32,13 +32,13 @@ Start a round with Quick Start. The third-person camera follows the player, who 
 | Input | Action |
 | --- | --- |
 | WASD or arrow keys | Move relative to the camera |
-| Space | Attack in melee range. Hold to repeat when ready. |
+| Space / E / R | Light / heavy / guard break. Hold to repeat when ready. |
 | Hold F | Block frontal attacks for reduced damage and move more slowly |
 | Shift while moving | Dodge in the movement direction |
 
-The player strikes immediately and cannot attack while blocking or dodging. The NPC approaches, winds up and checks range again when the strike lands. It cannot block or dodge. Both fighters walk at 4 units/s. The player moves at 2 units/s while blocking. Reach, damage and timing still differ. These differences affect win rates, so establish shared combat rules before comparing AI strategies.
+Both fighters use the [shared combat rules](docs/COMBAT_DESIGN.md). The fixed NPC pursues and chooses light attacks only. Attacking commits stamina even if the strike misses. A double knockout ends in a draw.
 
-The HUD shows health and current actions. A keyboard guide appears below the arena view. Defeat stops the round and opens a result dialog with a restart button.
+The HUD shows health, gold stamina bars and current actions. Colored outlines signal combat phases. A keyboard guide appears below the arena view. Defeat stops the round and opens a result dialog with a restart button.
 
 ## Code map
 
@@ -47,10 +47,11 @@ The HUD shows health and current actions. A keyboard guide appears below the are
 | [main.ts](src/main.ts) | Start and restart rounds, dispose of the previous game and show results |
 | [Game.ts](src/game/Game.ts) | Set up the engine, scene, camera and input. Coordinate fighter updates, UI, rendering and defeat detection. |
 | [Arena.ts](src/game/Arena.ts) | Build the arena and provide fighter movement bounds |
-| [Character.ts](src/game/characters/Character.ts) | Share mesh access, movement speeds, bounds, opponent clearance, facing, health and damage handling |
-| [Player.ts](src/game/characters/Player.ts) | Handle camera-relative input, attacks, directional blocking and dodging |
-| [NPC.ts](src/game/characters/NPC.ts) | Handle pursuit, attack preparation, range checks and cooldowns |
-| [HealthUI.ts](src/game/UI/HealthUI.ts) | Display fighter health and actions |
+| [Combat.ts](src/game/Combat.ts) | Define moves, resolve simultaneous movement and strikes, and collect round outcomes |
+| [Character.ts](src/game/characters/Character.ts) | Execute shared actions, track timers and resources, check contact and apply damage |
+| [Player.ts](src/game/characters/Player.ts) | Convert camera-relative input into movement direction |
+| [NPC.ts](src/game/characters/NPC.ts) | Choose pursuit or a light attack |
+| [HealthUI.ts](src/game/UI/HealthUI.ts) | Display health, stamina and actions |
 
 Two details matter when extending the game.
 
@@ -62,7 +63,7 @@ Two details matter when extending the game.
 - [x] Build the arena, fighters, follow camera, movement and facing.
 - [x] Implement melee combat, player defenses, NPC pursuit and health feedback.
 - [x] End a round on defeat and support rematches.
-- [ ] Establish shared fighter capabilities and reliable combat outcomes.
+- [x] Establish shared fighter capabilities and reliable combat outcomes.
 - [ ] Integrate and evaluate the adaptive opponent using the [AI roadmap](docs/AI_ROADMAP.md).
 - [ ] Polish combat feedback and the overall game experience.
 

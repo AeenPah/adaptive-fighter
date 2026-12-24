@@ -20,9 +20,7 @@ Build an opponent that tries to win, recognizes how the player fights and change
 
 ## Starting point
 
-[Game.ts](../src/game/Game.ts) coordinates combat. [NPC.ts](../src/game/characters/NPC.ts) pursues the player, winds up and strikes if still in range. [Player.ts](../src/game/characters/Player.ts) supports movement, attacks, directional blocking and dodging. The fighters have different speeds, damage, reach and attack timings. A player attack currently resolves immediately. The NPC cannot react to that attack after seeing it and still prevent the hit.
-
-Health, defeat and [round restart](../src/main.ts) already work. Structured outcomes, shared capabilities, player modeling, utility scoring, learning and the AI dashboard are planned.
+[Game.ts](../src/game/Game.ts) feeds both fighters’ inputs into [Combat.ts](../src/game/Combat.ts). The fixed NPC pursues and requests light attacks. Both fighters share the same moves and timing. Delayed perception, player modeling, utility scoring, learning and the AI dashboard remain planned.
 
 ## Proposed first playable experiment
 
@@ -52,7 +50,7 @@ Keep scoring and learning independent of Babylon.js. The game loop supplies time
 
 ### Events and attribution
 
-Record round ID, decision ID, actor, action, timestamps, context at selection and final outcome. Distinguish hit, blocked, dodged and missed. Record actual damage because a block can still allow damage. Define how to classify a dodge that also moves out of range, and keep the rule consistent.
+Record round ID, decision ID, actor, action, timestamps, context at selection and final outcome. Distinguish hit, blocked, dodged and missed. Record actual damage because a block can still allow damage. For consistent attribution, count contact during invulnerability as a dodge. A strike that never makes contact counts as a miss. Exclude interrupted misses when measuring range accuracy.
 
 A rejected input is not a missed strike. Resolve each committed strike once. Link any counterattack cost to a defined evaluation window, avoid counting the same damage twice and discard unresolved windows on restart.
 

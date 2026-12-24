@@ -1,3 +1,4 @@
+import { Combat, stepMs } from "./Combat";
 import {
   type AbstractMesh,
   Engine,
@@ -27,7 +28,7 @@ export class Game {
     this.scene = new Scene(this.engine);
   }
 
-  start(onRoundEnd: (playerWon: boolean) => void) {
+  start(onRoundEnd: (result: "win" | "loss" | "draw") => void) {
     const player = new Player(this.scene);
 
     const npc = new NPC(this.scene);
@@ -41,6 +42,8 @@ export class Game {
 
     /* ---------------------------- Movement controls --------------------------- */
     const inputMap: { [key: string]: boolean } = {};
+    const combat = new Combat();
+    let elapsed = 0;
     let dodgePressed = false;
 
     this.scene.onKeyboardObservable.add((kbInfo) => {
@@ -70,7 +73,7 @@ export class Game {
 
     /* ------------------------- Render loop + movement ------------------------- */
     this.engine.runRenderLoop(() => {
-      const deltaTime = this.engine.getDeltaTime() / 1000;
+      elapsed += this.engine.getDeltaTime();
 
       const x =
         (inputMap["d"] || inputMap["arrowright"] ? 1 : 0) -
@@ -80,27 +83,31 @@ export class Game {
         (inputMap["s"] || inputMap["arrowdown"] ? 1 : 0) -
         (inputMap["w"] || inputMap["arrowup"] ? 1 : 0);
 
-      const blockHeld = inputMap["f"] === true;
-
-      player.updateCombatCooldowns(deltaTime);
-      player.move(
-        x,
-        z,
-        deltaTime,
-        bounds,
-        camera,
-        npc.position,
-        dodgePressed,
-        blockHeld,
-      );
-      dodgePressed = false;
-      player.faceTarget(npc.position);
-
-      if (inputMap[" "]) {
-        player.attack(npc);
+      const direction = player.direction(x, z, camera);
+      while (elapsed >= stepMs && player.isAlive && npc.isAlive) {
+        combat.step(
+          player,
+          npc,
+          {
+            direction,
+            dodge: dodgePressed,
+            block: inputMap["f"],
+            attack: inputMap["r"]
+              ? "Guard break"
+              : inputMap["e"]
+                ? "Heavy"
+                : inputMap[" "]
+                  ? "Light"
+                  : undefined,
+          },
+          npc.intent(player),
+          bounds,
+        );
+        dodgePressed = false;
+        elapsed -= stepMs;
       }
-
-      npc.pursueAndAttackPlayer(player, deltaTime, bounds);
+      player.updateOutline();
+      npc.updateOutline();
 
       healthUI.update(player, npc, player.action, npc.action);
       this.scene.render();
@@ -108,7 +115,7 @@ export class Game {
       if (!player.isAlive || !npc.isAlive) {
         roundEnded = true;
         this.engine.stopRenderLoop();
-        onRoundEnd(player.isAlive);
+        onRoundEnd(player.isAlive ? "win" : npc.isAlive ? "loss" : "draw");
       }
     });
   }
