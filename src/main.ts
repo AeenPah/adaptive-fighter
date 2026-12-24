@@ -17,11 +17,17 @@ resultDialog.addEventListener("cancel", (event) => event.preventDefault());
 function startRound() {
   game?.dispose();
   game = new Game("renderCanvas");
-  game.start((result) => {
-    resultTitle.textContent =
-      result === "draw" ? "Draw" : result === "win" ? "You win!" : "You lost";
-    resultDialog.showModal();
-  });
+  game
+    .start((result) => {
+      resultTitle.textContent =
+        result === "draw" ? "Draw" : result === "win" ? "You win!" : "You lost";
+      resultDialog.showModal();
+    })
+    .catch((error) => {
+      console.error(error);
+      resultTitle.textContent = "Could not load the fighters. Try again.";
+      resultDialog.showModal();
+    });
   game.canvas.focus();
 }
 

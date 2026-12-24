@@ -1,3 +1,5 @@
+import { FighterModel } from "./FighterModel.ts";
+import type { AssetContainer } from "@babylonjs/core";
 import {
   attacks,
   dodgeCost,
@@ -81,6 +83,62 @@ export abstract class Character {
     return "Ready";
   }
 
+  private model?: FighterModel;
+  private movement = Vector3.Zero();
+  private dodgeClip = "";
+  private reaction = "";
+  private reactionId = 0;
+  private reactionTime = 0;
+
+  attachModel(asset: AssetContainer) {
+    this.model = new FighterModel(asset, this.mesh);
+  }
+
+  get dying() {
+    return this.model?.dying;
+  }
+
+  private directionName(direction: Vector3) {
+    const yaw = this.mesh.rotation.y;
+    const forward = direction.x * Math.sin(yaw) + direction.z * Math.cos(yaw);
+    const right = direction.x * Math.cos(yaw) - direction.z * Math.sin(yaw);
+    if (Math.abs(right) > Math.abs(forward))
+      return right > 0 ? "Right" : "Left";
+    return forward > 0 ? "Forward" : "Backward";
+  }
+
+  updateAnimation() {
+    const model = this.model;
+    if (!model) return;
+    if (!this.isAlive) return model.play("Death", 1550);
+    if (this.stunned) {
+      if (
+        this.stun > this.reactionTime - 1000 &&
+        this.reaction === "GuardBroken"
+      )
+        return model.play("GuardBroken", 1000, this.reactionId);
+      if (this.reaction === "GuardBroken") return model.play("Stunned");
+      return model.play(this.reaction, this.reactionTime, this.reactionId);
+    }
+    if (this.dodge) return model.play(this.dodgeClip, 550);
+    if (this.strike) {
+      const { attack, id } = this.strike;
+      const move = attacks[attack];
+      return model.play(
+        attack === "Guard break" ? "GuardBreak" : attack + "Attack",
+        move.windup + move.active + move.recovery,
+        id,
+      );
+    }
+    if (this.blocking)
+      return this.reactionTime > 0 && this.reaction === "BlockHit"
+        ? model.play("BlockHit", 450, this.reactionId)
+        : model.play("Block");
+    if (!this.movement.lengthSquared()) return model.play("Idle");
+    const dir = this.directionName(this.movement);
+    model.play((dir === "Left" || dir === "Right" ? "Strafe" : "Walk") + dir);
+  }
+
   updateOutline() {
     const color = this.flash
       ? "#ff2222"
@@ -95,6 +153,7 @@ export abstract class Character {
               : this.phase === "Wind-up" && this.strike
                 ? attacks[this.strike.attack].color
                 : "";
+    this.model?.outline(this.isAlive ? color : "");
     this.mesh.renderOutline = !!color;
     if (color) this.mesh.outlineColor = Color3.FromHexString(color);
   }
@@ -110,6 +169,8 @@ export abstract class Character {
     bounds: MovementBounds,
     allocate: () => number,
   ) {
+    if (this.reaction === "BlockHit" && this.reactionTime > 0)
+      this.reactionTime -= stepMs;
     this.flash = Math.max(0, this.flash - stepMs);
     this.blocking = false;
     const direction = input.direction ?? Vector3.Zero();
@@ -120,6 +181,7 @@ export abstract class Character {
         this.stamina >= dodgeCost
       ) {
         this.dodge = 550;
+        this.dodgeClip = "Dodge" + this.directionName(direction);
         this.dodgeDirection = direction.normalizeToNew();
         this.spend(dodgeCost);
       } else if (input.block) {
@@ -179,7 +241,8 @@ export abstract class Character {
         this.strike = undefined;
       }
     }
-    return this.boundedStep(movement, bounds);
+    this.movement = this.boundedStep(movement, bounds);
+    return this.movement;
   }
 
   private faces(target: Vector3, arc: number) {
@@ -248,6 +311,15 @@ export abstract class Character {
       this.blocking = false;
       this.dodge = 0;
     }
+    this.reactionId = event.id;
+    this.reactionTime = this.stun || 450;
+    this.reaction = blocked
+      ? this.stunned
+        ? "GuardBroken"
+        : "BlockHit"
+      : event.attack === "Heavy"
+        ? "HitHeavy"
+        : "HitLight";
     const push = this.position.subtract(source).normalize().scale(move.push);
     this.position.addInPlace(this.boundedStep(push, bounds));
   }

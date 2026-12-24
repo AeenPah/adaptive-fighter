@@ -1,26 +1,10 @@
-import {
-  Camera,
-  Color3,
-  MeshBuilder,
-  StandardMaterial,
-  Vector3,
-  type Scene,
-} from "@babylonjs/core";
+import { Camera, Mesh, Vector3, type Scene } from "@babylonjs/core";
 import { Character } from "./Character.ts";
 
 export class Player extends Character {
   constructor(scene: Scene) {
-    const mesh = MeshBuilder.CreateBox(
-      "player",
-      { height: 2, width: 1, depth: 1 },
-      scene,
-    );
-
+    const mesh = new Mesh("player", scene);
     mesh.position.set(-2, 1, 0);
-
-    const material = new StandardMaterial("playerMaterial", scene);
-    material.diffuseColor = Color3.Red();
-    mesh.material = material;
 
     super(mesh);
   }

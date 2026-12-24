@@ -1,10 +1,14 @@
+import "@babylonjs/loaders/glTF/2.0";
+import "@babylonjs/loaders/glTF/glTFFileLoader";
 import { FixedPolicy } from "./ai/FixedPolicy";
 import { UtilityPolicy } from "./ai/UtilityPolicy";
 import { Combat, stepMs } from "./Combat";
 import {
   type AbstractMesh,
   Engine,
+  LoadAssetContainerAsync,
   FollowCamera,
+  HemisphericLight,
   KeyboardEventTypes,
   Scene,
   Vector3,
@@ -30,7 +34,7 @@ export class Game {
     this.scene = new Scene(this.engine);
   }
 
-  start(onRoundEnd: (result: "win" | "loss" | "draw") => void) {
+  async start(onRoundEnd: (result: "win" | "loss" | "draw") => void) {
     const player = new Player(this.scene);
 
     const params = new URLSearchParams(window.location.search);
@@ -43,6 +47,19 @@ export class Game {
           );
     const npc = new NPC(this.scene, policy);
 
+    const asset = await LoadAssetContainerAsync(
+      import.meta.env.BASE_URL + "models/fighter.glb",
+      this.scene,
+    );
+    player.attachModel(asset);
+    npc.attachModel(asset);
+    const fill = new HemisphericLight("fighterFill", Vector3.Up(), this.scene);
+    fill.intensity = 0.85;
+    fill.groundColor.set(0.42, 0.44, 0.5);
+    fill.includedOnlyMeshes = [
+      ...player.target.getChildMeshes(),
+      ...npc.target.getChildMeshes(),
+    ];
     const camera = this.createFollowCamera(player.target);
 
     const arena = new Arena(this.scene);
@@ -123,6 +140,8 @@ export class Game {
         dodgePressed = false;
         elapsed -= stepMs;
       }
+      player.updateAnimation();
+      npc.updateAnimation();
       player.updateOutline();
       npc.updateOutline();
 
@@ -175,6 +194,7 @@ export class Game {
       this.scene.render();
 
       if (!player.isAlive || !npc.isAlive) {
+        if (player.dying || npc.dying) return;
         roundEnded = true;
         this.engine.stopRenderLoop();
         onRoundEnd(player.isAlive ? "win" : npc.isAlive ? "loss" : "draw");
